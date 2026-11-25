@@ -1,0 +1,1026 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f3f4f6">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="SpanishGod">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<title>Spanish God</title>
+<style>
+:root{--ink:#2b2f36;--soft:#9aa1aa;--line:#e3e6ea;--warn:#b45309}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:linear-gradient(#f7f8fa,#eceff2);color:var(--ink);font:17px/1.45 -apple-system,"SF Pro Display","Helvetica Neue",system-ui,sans-serif}
+.mtn{position:fixed;left:0;right:0;bottom:0;width:100%;height:38vh;z-index:0;pointer-events:none}
+main{position:relative;z-index:1;display:flex;flex-direction:column;height:100dvh;max-width:480px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 10px) 16px calc(env(safe-area-inset-bottom) + 14px)}
+header{display:flex;align-items:center;gap:10px}
+header h1{flex:1;margin:0;font-size:15px;font-weight:500;letter-spacing:.08em;color:var(--soft)}
+#dot{width:8px;height:8px;border-radius:50%;background:#cbd5e1;display:inline-block;margin-left:6px;vertical-align:middle}
+#dot.on{background:#22c55e}
+#lvl{font-size:12px;color:var(--soft);border:1px solid var(--line);border-radius:999px;padding:3px 9px} #lvl:empty{display:none}
+.icon{width:40px;height:40px;border-radius:50%;border:0;background:rgba(255,255,255,.7);color:var(--ink);font-size:18px;box-shadow:0 1px 4px rgba(0,0,0,.08)}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:12px 0 4px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;border:1px solid var(--line);background:rgba(255,255,255,.75);color:var(--ink);border-radius:999px;padding:7px 13px;font-size:14px}
+.chip.on{border-color:var(--ink);font-weight:600}
+#tap{flex:1;display:flex;flex-direction:column;min-height:0;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#center{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:flex-start;align-items:center;text-align:center;gap:10px;padding:8px 6px;overflow-y:auto}
+/* spacers keep short replies centered, but a long reply starts at the top and scrolls instead of being cut in half */
+#center::before,#center::after{content:'';flex:1 1 0;margin:-5px 0}
+#say{font-size:23px;line-height:1.35;max-width:24em} #say.l{font-size:20px} #say.xl{font-size:18px}
+#en{font-size:15px;color:var(--soft)}
+#fix{font-size:14px;background:rgba(255,247,214,.9);border-radius:12px;padding:7px 12px;max-width:26em}
+#fix:empty,#en:empty{display:none}
+#pron{font-size:16px;background:rgba(255,255,255,.85);border:1px solid var(--line);border-radius:12px;padding:7px 12px;max-width:26em} #pron:empty{display:none}
+#pron small{display:block;font-size:12px;color:var(--soft);margin-bottom:2px}
+.pok{color:#15803d} .pno{color:#dc2626;text-decoration:underline;text-decoration-style:wavy}
+#heard{display:none}
+#cap{text-align:center;min-height:2.6em;margin:-4px 8px 4px;line-height:1.3}
+#capEs{font-size:15px;color:var(--ink)} #capEn{font-size:13px;color:var(--soft)}
+#cap{position:relative;padding:0 18px}
+.sdot{position:absolute;right:-6px;top:calc(.65em - 6px);box-sizing:border-box;width:12px;height:12px;border-radius:50%;
+  border:2px solid #c9ced6;background:#fff;background-clip:padding-box;box-shadow:0 1px 2px rgba(0,0,0,.12)}
+#cap .me{font-size:11px;letter-spacing:.06em;color:var(--soft);margin-right:6px}
+body.liveEs #capEn,body.liveOff #cap{display:none}
+#ideas{display:flex;flex-direction:column;align-items:center;gap:6px;max-width:28em}
+#ideas:empty{display:none}
+#ideas span{font-size:14px;background:rgba(255,255,255,.85);border:1px dashed #c3c9d1;border-radius:12px;padding:5px 10px;color:var(--ink)}
+#ideas small{display:block;font-size:12px;color:#a3aab3;margin-top:1px}
+#mute{display:none;padding:8px 11px !important} body.live #mute{display:inline-block}
+body.muted #mute{background:#2b2f36 !important;color:#fff !important;border-color:#2b2f36 !important}
+#end{display:none} body.live #end{display:inline-block}
+body.noCap #say,body.noCap #heard{visibility:hidden} body.noEn #en{display:none} body.noFix #fix{display:none}
+#wave{width:calc(100% + 32px);margin:0 -16px;height:110px;display:block}
+#state{text-align:center;font-size:14px;color:var(--soft);min-height:20px;margin:2px 0 10px}
+.mini{display:flex;justify-content:center;gap:8px}
+.mini button{border:1px solid var(--line);background:rgba(255,255,255,.8);color:var(--ink);border-radius:999px;padding:8px 14px;font-size:14px}
+#note{font-size:13px;color:var(--warn);text-align:center;margin-top:8px}
+#note:empty{display:none}
+.panel{position:fixed;inset:0;z-index:5;background:rgba(247,248,250,.97);display:none;flex-direction:column;padding:calc(env(safe-area-inset-top) + 14px) 18px calc(env(safe-area-inset-bottom) + 24px);max-width:480px;margin:0 auto;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+.panel > *{flex-shrink:0} .panel .list{flex-shrink:1}
+#pLink .tile{flex:none}
+#pMem,#pProg,#pLink{z-index:6;background:rgb(247,248,250)}
+.tiles{display:flex;gap:10px;margin:4px 0 6px} .tile{flex:1;background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px}
+.tile b{display:block;font-size:30px;font-weight:600;line-height:1.1} .tile small{color:var(--soft);font-size:12px}
+#pProg h3{font-size:14px;margin:18px 0 6px} #pProg h3 small{font-weight:400;color:var(--soft);margin-left:6px}
+.chart svg{display:block;width:100%;height:auto;background:#fff;border:1px solid var(--line);border-radius:14px}
+.chart .bar{fill:#2563eb} .chart .bar.dim{fill:#93b4f5} .chart .hit{fill:transparent;cursor:pointer}
+.chart text{font-size:10px;fill:#9aa1aa} .chart .base{stroke:#e3e6ea;stroke-width:1}
+.ctip{font-size:13px;color:var(--ink);min-height:18px;margin-top:6px}
+#pMem .list{flex:none;overflow:visible} /* the whole screen scrolls, not a box inside it */
+.memg{max-width:100%} .memg b{display:block;margin-bottom:4px}
+.mrow{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:5px 0;border-top:1px solid var(--line);font-size:14px}
+.mrow:first-child{border-top:0}
+.mchips{display:flex;flex-wrap:wrap;gap:6px}
+.mchip{display:inline-flex;align-items:center;gap:2px;font-size:13px;background:#eef2f6;border-radius:999px;padding:2px 2px 2px 10px}
+.mx{border:0;background:none;color:var(--soft);font-size:15px;line-height:1;padding:6px 8px;flex:none;cursor:pointer}
+#say .w{cursor:pointer;border-radius:5px;-webkit-user-select:none;user-select:none}
+#say .w:active{background:rgba(37,99,235,.12)}
+#wpop{position:fixed;z-index:8;display:none;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 8px 24px rgba(0,0,0,.15);padding:10px 12px;text-align:center}
+#wpop.open{display:block}
+#wpop b{display:block;font-size:18px} #wpop span{display:block;font-size:16px;color:var(--ink);margin:2px 0}
+#wpop small{display:block;font-size:12px;color:var(--soft)} #wpop small:empty{display:none}
+#wpop button{margin-top:8px;border:1px solid var(--line);background:#f3f4f6;color:var(--ink);border-radius:999px;padding:7px 12px;font-size:14px}
+#ask{position:fixed;inset:0;z-index:10;background:rgba(20,24,30,.35);display:none;align-items:center;justify-content:center;padding:16px}
+#ask.open{display:flex}
+.askbox{background:#fff;border-radius:18px;padding:18px;max-width:320px;width:100%;box-shadow:0 10px 30px rgba(0,0,0,.2);text-align:center}
+.askbox p{margin:0 0 14px;font-size:16px}
+.askbtns{display:flex;gap:10px}
+.askbtns button{flex:1;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:12px;padding:11px;font-size:16px}
+.askbtns .danger{background:#dc2626;border-color:#dc2626;color:#fff;font-weight:600} /* opens from Settings, so it must sit on top of it */
+.panel.open{display:flex}
+.panel h2{font-size:17px;margin:0 0 12px;display:flex;justify-content:space-between;align-items:center;position:sticky;z-index:1;background:rgb(247,248,250);padding:calc(env(safe-area-inset-top) + 18px) 0 4px;
+  top:calc(-14px - env(safe-area-inset-top));margin-top:calc(-14px - env(safe-area-inset-top))} /* pinned title covers right up to the top edge */
+.panel .list{overflow-y:auto;flex:1}
+.m{margin:8px 0;padding:9px 13px;border-radius:14px;background:#fff;border:1px solid var(--line);max-width:90%}
+.m.me{margin-left:auto;background:#eef2f6}
+.m small{display:block;color:var(--soft)}
+.set label{display:flex;justify-content:space-between;align-items:center;padding:12px 2px;border-bottom:1px solid var(--line);font-size:16px}
+.set input{width:22px;height:22px} .set select,.set button{font-size:15px;padding:6px 10px;border-radius:8px;border:1px solid var(--line);background:#fff;color:var(--ink)}
+.help{font-size:13px;color:var(--soft);margin-top:12px}
+.keybox{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:6px;font-size:16px}
+.keybox input{flex:1;font-size:16px;padding:8px 10px;border:1px solid var(--line);border-radius:10px}
+.keybox button{font-size:15px;padding:8px 14px;border-radius:10px;border:1px solid var(--ink);background:var(--ink);color:#fff}
+#keyState{font-size:13px;color:var(--soft);margin-left:6px}
+.keybox ol{padding-left:20px;margin:10px 0 0} .keybox li{margin:3px 0} .keybox a{color:#2563eb}
+</style>
+</head>
+<body>
+<svg class="mtn" viewBox="0 0 400 140" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+  <defs>
+    <linearGradient id="a" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#b9c2cc"/></linearGradient>
+    <linearGradient id="b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#e4e8ec"/></linearGradient>
+  </defs>
+  <path d="M0 92 L26 78 L44 84 L78 50 L92 62 L104 56 L132 80 L160 90 L190 98 L400 98 L400 140 L0 140Z" fill="url(#a)" opacity=".55"/>
+  <path d="M190 98 L236 70 L258 80 L296 40 L312 54 L322 50 L352 74 L380 66 L400 76 L400 140 L190 140Z" fill="url(#a)" opacity=".6"/>
+  <path d="M0 116 L70 102 L140 112 L210 106 L290 114 L400 104 L400 140 L0 140Z" fill="url(#b)"/>
+</svg>
+<main>
+  <header><h1>SPANISHGOD<span id="dot" title="checking Gemini key"></span></h1><span id="lvl" title="Your level, as the tutor judges it"></span><button class="icon" id="bLog" aria-label="Transcript">☰</button><button class="icon" id="bSet" aria-label="Settings">⚙</button></header>
+  <div class="chips" id="chips"></div>
+  <div id="tap" role="button" aria-label="Tap to talk">
+    <section id="center"><div id="say">Hola 👋</div><div id="en">Tap anywhere here to start. Talk in Spanish, English or both.</div><div id="fix"></div><div id="pron"></div><div id="heard"></div><div id="ideas"></div></section>
+    <canvas id="wave"></canvas>
+    <div id="cap"><div id="capEs"></div><div id="capEn"></div><i class="sdot" id="sdot" title="How close your Spanish was"></i></div>
+  </div>
+  <div id="state">Tap the middle of the screen to start</div>
+  <div class="mini"><button id="bRep">↻ Repeat</button><button id="bSlow">🐢 Slower</button><button id="mute" aria-label="Mute microphone">🎙</button><button id="end" aria-label="Pause the conversation">❚❚ Pause</button></div>
+  <div id="note"></div>
+</main>
+<div class="panel" id="pLog"><h2>Transcript <button class="icon" data-close>✕</button></h2><div class="list" id="list"></div></div>
+<div class="panel" id="pMem"><h2>What the tutor remembers <button class="icon" data-close>✕</button></h2><div class="list" id="memList"></div>
+  <p class="help">Learned a few minutes after each conversation ends. Only these notes are kept (on this phone), not the conversations.</p>
+  <div style="text-align:center;margin-top:10px"><button type="button" id="bForget" class="chip">🗑 Forget everything</button></div></div>
+<div class="panel" id="pProg"><h2>My progress <button class="icon" data-close>✕</button></h2>
+  <div class="tiles"><div class="tile"><b id="pgAvg">–</b><small>Average score, last 7 days</small></div><div class="tile"><b id="pgWeek">–</b><small>Conversations this week</small></div></div>
+  <h3>Score per day <small>last 14 days</small></h3><div class="chart" id="pgScore"></div><div class="ctip" id="pgScoreTip">Tap a bar to see that day.</div>
+  <h3>Conversations per week <small>last 8 weeks</small></h3><div class="chart" id="pgConv"></div><div class="ctip" id="pgConvTip">Tap a bar to see that week.</div>
+  <p class="help">Score is how correct your Spanish was (the dot after each sentence), averaged per day. Days with no practice are left blank.</p></div>
+<div class="panel" id="pLink"><h2>Move to another phone <button class="icon" data-close>✕</button></h2>
+  <p class="help" style="margin-top:0">Your memory and progress live on this phone. To bring them to another phone (or from Safari into the Home Screen app), copy this code and paste it there. Your Gemini key is not included.</p>
+  <div class="tile"><small>This phone's data</small><textarea id="lkOut" readonly rows="4" style="width:100%;margin-top:6px;font-size:12px;border:1px solid var(--line);border-radius:10px;padding:8px"></textarea>
+    <button type="button" id="lkCopy" class="chip" style="margin-top:6px">📋 Copy</button></div>
+  <div class="tile" style="margin-top:10px"><small>Paste data from another phone (replaces this phone's)</small>
+    <textarea id="lkIn" rows="4" autocomplete="off" autocapitalize="off" spellcheck="false" style="width:100%;margin-top:6px;font-size:12px;border:1px solid var(--line);border-radius:10px;padding:8px"></textarea>
+    <button type="button" id="lkGo" class="chip" style="margin-top:6px">Bring it in</button>
+    <small id="lkMsg" style="display:block;margin-top:8px"></small></div></div>
+<div id="wpop" role="dialog" aria-live="polite"><b id="wpW"></b><span id="wpEn"></span><small id="wpNote"></small><button type="button" id="wpSay">🔊 Hear it slowly</button></div>
+<div id="ask" role="dialog" aria-modal="true"><div class="askbox"><p>Erase everything the tutor remembers about you?</p>
+  <div class="askbtns"><button type="button" id="askNo">Cancel</button><button type="button" id="askYes" class="danger">Delete</button></div></div></div>
+<div class="panel set" id="pSet"><h2>Settings <button class="icon" data-close>✕</button></h2>
+  <div class="keybox" id="keyBox">
+    <b>Gemini key</b> <span id="keyState">not set</span>
+    <div style="display:flex;gap:8px;margin-top:8px"><input type="password" id="gKey" placeholder="paste key" autocomplete="off" autocapitalize="off" spellcheck="false"><button type="button" id="bKey">Save</button></div>
+    <ol class="help" id="keyHow"><li>Open <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a> and sign in with Google.</li><li>Tap <b>Create API key</b>, then copy it.</li><li>Paste it above and tap Save. Free; no card needed.</li></ol>
+  </div>
+  <label>Tutor voice <select id="sVoiceType"><option value="woman">Woman (Sofía)</option><option value="man">Man (Mateo)</option></select></label>
+  <label>Interrupt it by talking <input type="checkbox" id="sBarge"></label>
+  <label>Mic sensitivity <select id="sSens"><option value="normal">Normal</option><option value="high">High (quiet voice)</option></select></label>
+  <label>Wait after I stop talking <select id="sPause"><option value="1">1 sec</option><option value="2">2 sec</option><option value="3">3 sec</option><option value="4">4 sec</option><option value="5">5 sec</option><option value="6">6 sec</option><option value="8">8 sec</option><option value="10">10 sec</option><option value="15">15 sec</option></select></label>
+  <label>Ideas for what to say <select id="sIdeas"><option value="0">Always</option><option value="1">After 1 sec</option><option value="2">After 2 sec</option><option value="3">After 3 sec</option><option value="4">After 4 sec</option><option value="5">After 5 sec</option><option value="off">Off</option></select></label>
+  <label>Live caption while I talk <select id="sLive"><option value="off">Off (saves free allowance)</option><option value="es">Just my words</option><option value="both">My words + English</option></select></label>
+  <label>Captions <input type="checkbox" id="sCap"></label>
+  <label>English translation <input type="checkbox" id="sEn"></label>
+  <label>Corrections <input type="checkbox" id="sFix"></label>
+  <label>Check the speaker <button type="button" id="bTest">🔊 Test voice</button></label>
+  <label>What the tutor remembers about me <button type="button" id="bMem">🧠 See</button></label>
+  <label>My progress <button type="button" id="bProg">📈 See</button></label>
+  <label>Move my data to another phone <button type="button" id="bLink">🔗 Move</button></label>
+  <div class="help">Everything runs on Google Gemini's free tier with your key: the tutor, hearing you, and the Sofía/Mateo voices. No PC needed. Nothing is charged unless you add billing to your Google account yourself. If the free daily voice allowance runs out, the phone's own Spanish voice takes over until it resets (midnight Pacific). Sentences it has already said are saved on the phone and replay free. Free-tier data may be used by Google to improve its products.<br><br>If the tutor cuts itself off when its voice comes out of the speaker, turn off "Interrupt it by talking" or use earbuds. Tap = start / cut in / "I'm done". Hold = pause until you let go. Hold and slide left = erase what you just said. ❚❚ Pause = mic off until you tap again.</div>
+</div>
+<script>
+{
+const $ = (id) => document.getElementById(id);
+const LS = { get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }, del(k) { try { localStorage.removeItem(k); } catch {} } };
+const SCENES = { 'Casual chat': '', 'Warm-up': 'WARMUP', 'Order food': 'Ordering food at a restaurant in Mexico City. You are the waiter.', 'Travel': 'Checking into a small hotel in Spain. You are the receptionist.', 'Directions': 'Asking for directions on a street in Madrid. You are a friendly local.', 'Shopping': 'Buying clothes at a market. You are the seller.' };
+const OFF = [['Hola, ¿cómo estás?', 'Hi, how are you?'], ['¿Dónde está el baño?', 'Where is the bathroom?'], ['Quisiera un café, por favor.', "I'd like a coffee, please."], ['¿Cuánto cuesta?', 'How much is it?'], ['No entiendo. ¿Puede repetir?', "I don't understand. Can you repeat?"], ['La cuenta, por favor.', 'The check, please.']];
+const OPENERS = ['¿Qué tal tu día?', '¿Qué hiciste hoy?', '¿Ya comiste? ¿Qué comiste?', '¿Qué planes tienes para el fin de semana?', '¿Cuál es tu comida favorita?', 'Si pudieras viajar mañana, ¿adónde irías?', '¿Qué música te gusta?', '¿Tomas café o té por la mañana?', '¿Qué tiempo hace donde estás?', '¿Tienes mascotas?', '¿Viste alguna película buena últimamente?', '¿Por qué quieres aprender español?', '¿Qué te gusta hacer para relajarte?', '¿Prefieres la playa o las montañas?', '¿Cómo dormiste anoche?', '¿Qué estás tomando ahora mismo?', '¿Cuál fue la mejor parte de tu semana?', '¿Sabes cocinar? ¿Qué cocinas?', '¿Practicas algún deporte?', 'Cuéntame algo interesante que pasó hoy.'];
+const VOICES = { woman: { gemini: 'Sulafat', name: 'Sofía' }, man: { gemini: 'Puck', name: 'Mateo' } };
+
+// ---------- settings (per phone) ----------
+const S = { sVoiceType: 'woman', sBarge: true, sSens: 'normal', sPause: '2', sIdeas: '4', sLive: 'off', sCap: true, sEn: true, sFix: true };
+Object.assign(S, LS.get('sg5', {})); if (!VOICES[S.sVoiceType]) S.sVoiceType = /man/.test(S.sVoiceType) && !/woman/.test(S.sVoiceType) ? 'man' : 'woman';
+function apply() {
+  for (const k in S) { const el = $(k); if (!el) continue; if (el.type === 'checkbox') el.checked = S[k]; else el.value = S[k]; }
+  const c = document.body.classList; c.toggle('noCap', !S.sCap); c.toggle('noEn', !S.sEn); c.toggle('noFix', !S.sFix);
+  c.toggle('liveEs', S.sLive === 'es'); c.toggle('liveOff', S.sLive === 'off');
+}
+for (const k in S) $(k)?.addEventListener('change', (e) => { S[k] = e.target.type === 'checkbox' ? e.target.checked : e.target.value; LS.set('sg5', S); apply(); });
+apply();
+const note = (t) => { $('note').textContent = t || ''; };
+
+// ================= Gemini (Google's free tier, called straight from this phone with your key) =================
+const G = 'https://generativelanguage.googleapis.com/v1beta/';
+let KEY = LS.get('sgKey', '');
+const dead = new Set(), pausedTill = {}; // models Google said don't exist / models that hit their free limit
+// Free daily limits reset at midnight Pacific time
+function msToReset() { const now = new Date(), pt = new Date(now.toLocaleString('en-US', { timeZone: 'America/Los_Angeles' })), nx = new Date(pt); nx.setHours(24, 0, 30, 0); return nx - pt; }
+const FALLBACK = {
+  tutor: ['gemini-3.8-flash', 'gemini-3.7-flash', 'gemini-3.6-flash', 'gemini-3.5-flash', 'gemini-2.5-flash'],
+  fast: ['gemini-3.8-flash-lite', 'gemini-3.1-flash-lite-preview', 'gemini-2.5-flash-lite', 'gemini-2.5-flash'],
+  tts: ['gemini-3.8-flash-tts', 'gemini-3.8-flash-lite-tts', 'gemini-3.1-flash-tts-preview', 'gemini-2.5-flash-preview-tts', 'gemini-2.5-pro-preview-tts'],
+};
+let MODELS = null;
+// Ask Google which models this key can use (remembered for a day), newest first; the lists above if that fails
+async function models() {
+  if (MODELS) return MODELS;
+  let names = []; const c = LS.get('sgModels', null);
+  if (c && Date.now() - c.t < 864e5 && c.k === KEY.slice(-6)) names = c.n;
+  else {
+    try {
+      let tok = '';
+      do {
+        const r = await fetch(`${G}models?pageSize=1000${tok ? '&pageToken=' + tok : ''}`, { headers: { 'x-goog-api-key': KEY }, signal: AbortSignal.timeout(8000) });
+        if (!r.ok) break; const j = await r.json();
+        for (const m of j.models || []) if ((m.supportedGenerationMethods || []).includes('generateContent')) names.push(String(m.name).replace(/^models\//, ''));
+        tok = j.nextPageToken || '';
+      } while (tok);
+      if (names.length) LS.set('sgModels', { t: Date.now(), k: KEY.slice(-6), n: names });
+    } catch {}
+  }
+  const ver = (n) => parseFloat((n.match(/gemini-(\d+(?:\.\d+)?)/) || [])[1] || 0);
+  const sort = (a, b) => ver(b) - ver(a) || /preview|exp/.test(a) - /preview|exp/.test(b) || a.length - b.length;
+  const plain = (n) => /^gemini-\d+(\.\d+)?-flash/.test(n) && !/tts|image|live|audio|embed|thinking|computer|robot|native|8b/.test(n);
+  const pick = (list, fb) => { const l = [...new Set(list)].slice(0, 4); return l.length ? l : fb; };
+  MODELS = !names.length ? { ...FALLBACK } : {
+    tutor: pick([...names.filter((n) => plain(n) && !/lite/.test(n)).sort(sort), ...names.filter((n) => plain(n) && /lite/.test(n)).sort(sort)], FALLBACK.tutor),
+    fast: pick([...names.filter((n) => plain(n) && /lite/.test(n)).sort(sort), ...names.filter((n) => plain(n) && !/lite/.test(n)).sort(sort)], FALLBACK.fast),
+    tts: pick([...names.filter((n) => /tts/.test(n) && /flash/.test(n)).sort(sort), ...names.filter((n) => /tts/.test(n) && !/flash/.test(n)).sort(sort)], FALLBACK.tts),
+  };
+  return MODELS;
+}
+// One call, trying each model in turn: skips models Google says don't exist, and ones that hit their free limit
+async function gcall(kind, body, { stream = false, signal } = {}) {
+  if (!KEY) { const e = new Error('No Gemini key yet: Settings ⚙ → Gemini key'); e.code = 'key'; throw e; }
+  let why = 'limit', tried = 0;
+  for (const m of (await models())[kind]) {
+    if (dead.has(m) || (pausedTill[m] || 0) > Date.now()) continue;
+    tried++;
+    const b = /2\.5/.test(m) && kind !== 'tts' ? { ...body, generationConfig: { ...body.generationConfig, thinkingConfig: { thinkingBudget: /pro/.test(m) ? 128 : 0 } } } : body;
+    let r;
+    try {
+      r = await fetch(`${G}models/${m}:${stream ? 'streamGenerateContent?alt=sse' : 'generateContent'}`, { method: 'POST', headers: { 'content-type': 'application/json', 'x-goog-api-key': KEY }, body: JSON.stringify(b), signal: signal || AbortSignal.timeout(kind === 'tts' ? 30000 : 25000) });
+    } catch (e) { if (signal?.aborted) throw e; why = 'offline'; break; }
+    if (r.ok) return r;
+    const t = await r.text().catch(() => '');
+    if (r.status === 404 || (r.status === 400 && /not found|not supported|is not available|unsupported/i.test(t))) { dead.add(m); continue; }
+    if (r.status === 429) { const d = /PerDay|per day|daily/i.test(t) ? msToReset() : (Number((t.match(/"retryDelay":\s*"(\d+)/) || [])[1]) * 1000 || 60000); pausedTill[m] = Date.now() + d; why = 'limit'; continue; }
+    if (r.status === 401 || r.status === 403 || /API key not valid|API_KEY_INVALID/i.test(t)) { why = 'key'; break; }
+    why = 'error ' + r.status;
+  }
+  if (!tried && why === 'limit') why = 'limit';
+  const e = new Error({ key: 'Google rejected the Gemini key. Check Settings ⚙ → Gemini key.', offline: 'No internet connection.', limit: 'The free Gemini allowance is used up for now.' }[why] || `Gemini error (${why}).`); e.code = why; throw e;
+}
+const partsText = (j) => (j?.candidates?.[0]?.content?.parts || []).filter((p) => p.text && !p.thought).map((p) => p.text).join('');
+async function gjson(kind, prompt, { temp = 0.2, max = 1200, audio = null } = {}) {
+  const parts = [{ text: prompt }]; if (audio) parts.unshift({ inlineData: { mimeType: 'audio/wav', data: b64(audio) } });
+  const r = await gcall(kind, { contents: [{ role: 'user', parts }], generationConfig: { temperature: temp, maxOutputTokens: max, responseMimeType: 'application/json' } });
+  const t = partsText(await r.json()).trim().replace(/^```(json)?|```$/g, '');
+  try { return JSON.parse(t); } catch { const m = t.match(/\{[\s\S]*\}/); return m ? JSON.parse(m[0]) : {}; }
+}
+const b64 = (buf) => { const u = new Uint8Array(buf); let s = ''; for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); return btoa(s); };
+const unb64 = (s) => { const b = atob(s), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u.buffer; };
+
+// ---------- key ----------
+async function keyStatus(check) {
+  $('dot').className = KEY ? 'on' : ''; $('dot').title = KEY ? 'Gemini key saved' : 'No Gemini key yet';
+  $('keyState').textContent = KEY ? 'saved ✓' : 'not set'; $('gKey').placeholder = KEY ? 'paste to change' : 'paste key';
+  $('keyHow').style.display = KEY ? 'none' : '';
+  if (!KEY) { if (!convo) { show('Hola 👋', 'First, paste your free Gemini key: tap ⚙ Settings.'); } return; }
+  if (check) {
+    try { const r = await fetch(`${G}models?pageSize=1`, { headers: { 'x-goog-api-key': KEY }, signal: AbortSignal.timeout(8000) }); $('keyState').textContent = r.ok ? 'works ✓' : r.status === 400 || r.status === 403 ? 'rejected ✗ (copy it again)' : 'saved ✓'; }
+    catch { $('keyState').textContent = 'saved ✓ (offline, not checked)'; }
+  }
+}
+$('bKey').onclick = async () => {
+  const k = $('gKey').value.trim(); $('gKey').value = '';
+  if (k && !/^[\w-]{20,200}$/.test(k)) { $('keyState').textContent = 'that doesn\'t look like a key'; return; }
+  KEY = k; if (k) LS.set('sgKey', k); else LS.del('sgKey');
+  MODELS = null; dead.clear(); for (const m in pausedTill) delete pausedTill[m]; LS.del('sgModels');
+  await keyStatus(true); if (k) { note('Gemini key saved. Tap Test voice.'); if (!convo) show('¡Listo!', 'Ready. Close Settings and tap the middle of the screen to start.'); }
+};
+
+// ---------- saved voice clips (IndexedDB): a sentence said once replays free ----------
+const idb = new Promise((ok) => { try { const r = indexedDB.open('sg', 1); r.onupgradeneeded = () => r.result.createObjectStore('tts'); r.onsuccess = () => ok(r.result); r.onerror = () => ok(null); } catch { ok(null); } });
+async function cget(k) { const d = await idb; if (!d) return null; return new Promise((ok) => { try { const q = d.transaction('tts').objectStore('tts').get(k); q.onsuccess = () => ok(q.result || null); q.onerror = () => ok(null); } catch { ok(null); } }); }
+async function cput(k, v) {
+  const d = await idb; if (!d) return;
+  try { const n = LS.get('sgClips', 0) + 1; const st = d.transaction('tts', 'readwrite').objectStore('tts'); if (n > 400) { st.clear(); LS.set('sgClips', 1); } else LS.set('sgClips', n); st.put(v, k); } catch {}
+}
+const STYLE = 'You are a warm, friendly Spanish teacher, a native Mexican Spanish speaker from Mexico City. Speak Spanish with a natural Mexican accent. When the line has English, say it fluently but with a clear Mexican accent, like a bilingual Mexican, never an American accent.';
+let voiceNoted = false;
+async function geminiSay(text, voiceName, slow) {
+  if (!KEY) return null;
+  const k = `${voiceName}|${slow ? 1 : 0}|${text}`;
+  const hit = await cget(k); if (hit) return hit;
+  try {
+    const prompt = `${STYLE}${slow ? ' Speak slowly and clearly, like you are helping a beginner.' : ''}\nSay this:\n${text}`;
+    const r = await gcall('tts', { contents: [{ parts: [{ text: prompt }] }], generationConfig: { responseModalities: ['AUDIO'], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName } } } } });
+    const data = (await r.json()).candidates?.[0]?.content?.parts?.find((p) => p.inlineData)?.inlineData;
+    if (!data?.data) return null;
+    const clip = { pcm: unb64(data.data), rate: Number(/rate=(\d+)/.exec(data.mimeType || '')?.[1]) || 24000 };
+    cput(k, clip); voiceNoted = false; return clip;
+  } catch (e) {
+    if (e.code === 'limit' && !voiceNoted) { voiceNoted = true; note('Free Gemini voice is used up for now, so the phone\'s own Spanish voice is speaking. It resets at midnight Pacific (3 AM Eastern).'); }
+    return null;
+  }
+}
+
+// ---------- phone's own voice (fallback when there's no key, no internet, or the free voice limit is hit) ----------
+let sysVoices = []; const loadVoices = () => { try { sysVoices = speechSynthesis.getVoices(); } catch {} }; loadVoices(); try { speechSynthesis.onvoiceschanged = loadVoices; } catch {}
+function phoneVoice() {
+  const man = S.sVoiceType === 'man', es = sysVoices.filter((v) => /^es/i.test(v.lang));
+  const rank = (v) => (/es[-_]MX/i.test(v.lang) ? 4 : /es[-_]US/i.test(v.lang) ? 3 : 1) + ((man ? /juan|jorge|diego|carlos|pablo|male|hombre/i : /paulina|m[oó]nica|sabina|dalia|female|mujer|marisol|ang[eé]lica/i).test(v.name) ? 2 : 0) + (/enhanced|premium|natural|neural/i.test(v.name) ? 1 : 0);
+  return es.sort((a, b) => rank(b) - rank(a))[0] || null;
+}
+
+// ---------- state ----------
+const rid = () => Array.from(crypto.getRandomValues(new Uint8Array(12)), (b) => (b % 36).toString(36)).join('');
+let SID = rid();
+let scene = 'Casual chat', topic = '', history = [], log = [], last = null, lastBufs = [], offIdx = 0;
+let state = 'idle', convo = false, ctrl = null;
+const LABEL = { idle: 'Tap the middle of the screen to start', listening: 'Listening… talk whenever you\'re ready', hearing: 'Listening…', thinking: 'Thinking…', speaking: 'Speaking… talk or tap to cut in' };
+function setState(s, label) { state = s; if (s === 'thinking' || s === 'speaking') showIdeas(false); $('state').textContent = label || LABEL[s]; document.body.classList.toggle('live', convo); }
+let ideas = [], quietMs = 0;
+function setIdeas(list) { ideas = list; $('ideas').textContent = ''; showIdeas(true); }
+let liveText = '', helpAsked = false;
+const TAIL = /\b(y|e|o|pero|porque|que|de|del|el|la|los|las|un|una|unos|unas|en|con|para|por|a|al|mi|mis|tu|tus|su|sus|muy|m[aá]s|como|cuando|si|se|me|te|le|lo|quiero|voy|estoy|tengo|eh|em|mmm|este|pues|entonces|bueno|and|but|because|the|an|to|of|in|with|for|my|um|uh|like|so|then|if|when)$/i;
+function looksUnfinished(t) { t = (t || '').trim(); if (!t) return false; if (/(\.\.\.|…|,|-)$/.test(t)) return true; return TAIL.test(t.replace(/[.!?¿¡"]+$/, '').trim()); }
+async function askHelp(partial, id) { try { const r = await complete({ partial, last: last ? last.reply : '' }); if (id === capId && capturing && r.ideas?.length) setIdeas(r.ideas.map((i) => '…' + i)); } catch {} }
+function showIdeas(on) {
+  const box = $('ideas');
+  if (!on || !ideas.length || S.sIdeas === 'off') { box.textContent = ''; return; }
+  if (box.childElementCount) return;
+  for (const i of ideas) {
+    const s = document.createElement('span'), m = String(i).match(/^(.*?)\s*\(([^()]*)\)\s*$/);
+    if (m && m[1]) { s.textContent = m[1]; const e = document.createElement('small'); e.textContent = m[2]; s.append(e); } else s.textContent = i;
+    box.append(s);
+  }
+  try { box.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } catch {}
+}
+function renderWords(el, text) {
+  el.textContent = '';
+  for (const part of String(text || '').split(/(\s+)/)) {
+    if (!part) continue;
+    if (/^\s+$/.test(part) || !/[\p{L}]/u.test(part)) { el.append(part); continue; }
+    const s = document.createElement('span'); s.className = 'w'; s.textContent = part; el.append(s);
+  }
+}
+const show = (say, en, fix) => { const n = (say || '').length; renderWords($('say'), say); hidePop(); $('say').className = n > 160 ? 'xl' : n > 90 ? 'l' : ''; $('center').scrollTop = 0; $('en').textContent = en || ''; $('fix').textContent = fix ? `✏️ "${fix.better}"${fix.why ? '  ·  ' + fix.why : ''}` : ''; };
+const words = (s) => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-zñ\s]/g, ' ').split(/\s+/).filter(Boolean);
+const EN_W = /\b(the|you|your|i|i'm|it|it's|is|are|was|to|and|what|that|this|do|does|my|of|in|on|we|can|how|for|with|have|like|means|word|say|so|if|just|let's|let|us|don't|okay|ok|sure|yes|good|great|problem|keep|going|go|will|about|at|they|he|she|not|all|can't|be|or|would|want|know|think|really|nice|right|well|thanks|thank)\b/gi;
+const ES_W = /[áéíóúñ¿¡]|\b(yo|es|el|la|los|las|que|de|y|tu|mi|un|una|por|para|con|estoy|soy|tengo|hola|muy|pero|porque|qué|bien|claro|sí|te|se|lo|en|tú|está|eres|vamos|bueno|gusta|quieres|tienes|hoy|ayer|también|ahora|muy|vale|perfecto|genial)\b/gi;
+const langOf = (s) => { const e = (String(s).match(EN_W) || []).length, x = (String(s).match(ES_W) || []).length; return e > x ? 'en' : x > e ? 'es' : null; };
+const isEnglish = (s) => langOf(s) === 'en';
+const looksSpanish = (s) => /[áéíóúñ¿¡]|\b(yo|es|el|la|los|las|que|de|y|tu|mi|un|una|por|para|con|estoy|soy|tengo|fui|hola|muy|pero|porque)\b/i.test(String(s || ''));
+
+// ---------- audio: one AudioContext for mic + voice (created on a tap, as phones require) ----------
+let ac = null, stream = null, proc = null, out = null, outAn = null, micLevel = 0;
+async function initAudio() {
+  if (!ac) { ac = new (window.AudioContext || window.webkitAudioContext)(); out = ac.createGain(); outAn = ac.createAnalyser(); outAn.fftSize = 512; out.connect(outAn); outAn.connect(ac.destination); }
+  if (ac.state !== 'running') ac.resume();
+  try { if (!sysUnlocked) { sysUnlocked = true; const u = new SpeechSynthesisUtterance(' '); u.volume = 0; speechSynthesis.speak(u); } } catch {} // iPhone: the phone voice must first be used from a tap
+  if (stream) return true;
+  if (!navigator.mediaDevices?.getUserMedia) { note('This browser can\'t use the microphone.'); return false; }
+  try { stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1 } }); }
+  catch (e) { note(e.name === 'NotAllowedError' ? 'Microphone blocked. iPhone: Settings › Safari › Microphone › Allow. Android: tap the lock icon › Permissions › Microphone.' : 'Microphone problem: ' + e.message); return false; }
+  const src = ac.createMediaStreamSource(stream);
+  proc = ac.createScriptProcessor(2048, 1, 1);
+  const mute = ac.createGain(); mute.gain.value = 0;
+  src.connect(proc); proc.connect(mute); mute.connect(ac.destination);
+  proc.onaudioprocess = onMic;
+  return true;
+}
+let sysUnlocked = false;
+function releaseMic() { if (stream) stream.getTracks().forEach((t) => t.stop()); stream = null; if (proc) { proc.onaudioprocess = null; proc.disconnect(); proc = null; } }
+
+// ---------- hearing: notices when you start and stop talking ----------
+let noise = 0.008, pre = [], chunks = [], capturing = false, voicedMs = 0, silentMs = 0, recMs = 0, speechMs = 0, bargeMs = 0;
+function onMic(e) {
+  const x = e.inputBuffer.getChannelData(0); let s = 0; for (let i = 0; i < x.length; i++) s += x[i] * x[i];
+  const rms = Math.sqrt(s / x.length), ms = (x.length / ac.sampleRate) * 1000, copy = new Float32Array(x);
+  micLevel = muted ? 0 : Math.min(1, rms * 14);
+  if (muted) return;
+  const high = S.sSens === 'high', thr = Math.max(noise * (high ? 2.2 : 3), high ? 0.005 : 0.009), loud = rms > thr && !wordPlaying;
+  if (!capturing && !loud) noise = Math.min(0.04, noise * 0.97 + rms * 0.03);
+  if (!capturing) { pre.push(copy); if (pre.length > Math.ceil(500 / ms)) pre.shift(); }
+  if (!convo) return;
+  if (state === 'listening' && !capturing) {
+    quietMs += ms; if (S.sIdeas !== 'off' && quietMs >= parseFloat(S.sIdeas) * 1000) showIdeas(true);
+    if (loud) { voicedMs += ms; if (voicedMs > 120) startCapture(); } else voicedMs = 0;
+  } else if (capturing) {
+    chunks.push(copy); recMs += ms;
+    const live = S.sLive !== 'off';
+    if (live && !liveBusy && speechMs > 300 && recMs - liveAt > 3500) { liveAt = recMs; liveCaption(chunks.slice(), capId, recMs); } // every ~3.5 s, to stay inside the free limit
+    if (loud) { silentMs = 0; speechMs += ms; } else silentMs += ms;
+    const waitMs = parseFloat(S.sPause) * 1000;
+    if (live) {
+      // With live captions: a finished sentence is answered after ~1.2 s; an unfinished one ("…pero", "um…") gets the full wait + finishing ideas
+      const QUICK = 1200, thinkMs = Math.max(QUICK, waitMs * 2), heardAll = liveFor >= recMs - silentMs;
+      const unfinished = looksUnfinished(liveText), done = heardAll && liveText && !unfinished;
+      if (silentMs > QUICK + 600 && !done) {
+        if ($('state').textContent !== 'Take your time…') $('state').textContent = 'Take your time…';
+        if (!helpAsked && unfinished && silentMs > QUICK + 1000) { helpAsked = true; askHelp(liveText, capId); }
+      }
+      if ((done && silentMs > QUICK) || silentMs > thinkMs || recMs > 60000) endCapture();
+    } else if (silentMs > Math.max(900, waitMs) || recMs > 60000) endCapture();
+  } else if ((state === 'speaking' || state === 'thinking') && S.sBarge) {
+    if (rms > thr * 2.4) { bargeMs += ms; if (bargeMs > 280) { stopVoice(); startCapture(); } } else bargeMs = 0;
+  }
+}
+let liveBusy = false, liveAt = 0, liveFor = 0, capId = 0;
+const tail = (s, n) => (s.length > n ? '…' + s.slice(-n) : s);
+function setCap(es, en) { $('capEs').textContent = es ? tail(es, 90) : ''; $('capEn').textContent = en ? tail(en, 100) : ''; }
+const STOPS = [[30, [255, 255, 255]], [45, [254, 215, 170]], [58, [251, 146, 60]], [70, [250, 204, 21]], [84, [163, 230, 53]], [96, [34, 197, 94]]];
+function dotColor(s) {
+  if (s <= STOPS[0][0]) return 'rgb(255,255,255)';
+  for (let i = 1; i < STOPS.length; i++) if (s <= STOPS[i][0]) { const [a, ca] = STOPS[i - 1], [b, cb] = STOPS[i], f = (s - a) / (b - a); return `rgb(${ca.map((c, k) => Math.round(c + (cb[k] - c) * f)).join(',')})`; }
+  return 'rgb(34,197,94)';
+}
+let dotAnim = 0;
+function setDot(score) {
+  const d = $('sdot'), id = ++dotAnim;
+  if (score == null || score <= 30) { d.style.background = '#fff'; return; }
+  const t0 = performance.now(), dur = 250 + (score - 30) * 5;
+  const step = (now) => { if (id !== dotAnim) return; const f = Math.min(1, (now - t0) / dur), e = 1 - (1 - f) ** 3; d.style.background = dotColor(30 + (score - 30) * e); if (f < 1) requestAnimationFrame(step); };
+  requestAnimationFrame(step);
+}
+// Hearing: Gemini listens to the recording and writes down your words (and an English version) in one go
+const JUNK = /^(gracias( por ver)?|subt[ií]tulos.*|thanks? for watching.*|thank you\.?|\[.*\]|\(.*\)|\.+|…|amara\.org.*|suscr[ií]bete.*)$/i;
+async function stt(wav) {
+  const d = await gjson('fast', `Transcribe this recording exactly as spoken. The speaker is learning Spanish and mixes English and Spanish freely, even mid-sentence: write each word in the language it was actually spoken, with Spanish accents (é, ñ, ¿). Don't correct their mistakes, don't translate inside "text", don't add words. If there is no speech, only noise or silence, "text" is "".
+Return JSON only: {"text":"what they said","en":"English translation of text (the same as text if it was all English)"}`, { temp: 0, max: 600, audio: wav });
+  const clean = (s) => String(s || '').replace(/\s+/g, ' ').replace(/^[\s.,…-]+/, '').trim();
+  const text = clean(d.text); return JUNK.test(text) ? { text: '', en: '' } : { text, en: clean(d.en) };
+}
+async function liveCaption(parts, id, upTo) {
+  liveBusy = true;
+  try { const r = await stt(toWav(parts, ac.sampleRate)); if (id === capId && capturing && r.text) { liveText = r.text; liveFor = upTo; setCap(r.text, S.sLive === 'both' ? r.en : ''); } } catch {}
+  liveBusy = false;
+}
+function startCapture() { capId++; liveText = ''; setPron(''); liveFor = 0; helpAsked = false; liveAt = 0; setCap('', ''); setDot(null); capturing = true; chunks = pre.slice(); pre = []; silentMs = 0; recMs = 0; speechMs = 0; voicedMs = 0; bargeMs = 0; setState('hearing'); $('heard').textContent = ''; }
+async function endCapture() {
+  if (!capturing) return; capturing = false;
+  const parts = chunks; chunks = [];
+  if (speechMs < 250) return listen();
+  setState('thinking', 'Got it…');
+  const wav = toWav(parts, ac.sampleRate);
+  if (!KEY) { note('Paste your free Gemini key in Settings ⚙ first.'); return listen(); }
+  try {
+    capId++;
+    const r = await stt(wav);
+    if (!convo) return;
+    if (!r.text) { setState('listening', 'Didn\'t catch that. Say it again?'); return; }
+    setCap(r.text, r.en && r.en !== r.text ? r.en : '');
+    heard(r.text);
+  } catch (e) { if (e.code === 'limit') { note('The free Gemini allowance for hearing is used up for now. It resets at midnight Pacific (3 AM Eastern).'); } else note(e.message); listen(); }
+}
+function toWav(parts, rate) {
+  let n = 0; for (const p of parts) n += p.length;
+  const all = new Float32Array(n); let o = 0; for (const p of parts) { all.set(p, o); o += p.length; }
+  const ratio = rate / 16000, m = Math.floor(n / ratio), b = new ArrayBuffer(44 + m * 2), v = new DataView(b);
+  const w = (p, s) => { for (let i = 0; i < s.length; i++) v.setUint8(p + i, s.charCodeAt(i)); };
+  w(0, 'RIFF'); v.setUint32(4, 36 + m * 2, true); w(8, 'WAVEfmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+  v.setUint32(24, 16000, true); v.setUint32(28, 32000, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); w(36, 'data'); v.setUint32(40, m * 2, true);
+  for (let i = 0; i < m; i++) { let a = 0, c = 0; for (let j = Math.floor(i * ratio); j < Math.floor((i + 1) * ratio) && j < n; j++) { a += all[j]; c++; } const s = Math.max(-1, Math.min(1, c ? a / c : 0)); v.setInt16(44 + i * 2, s * 0x7fff, true); }
+  return b;
+}
+function listen() { if (!convo) return setState('idle'); capturing = false; voicedMs = 0; quietMs = 0; setState('listening', muted ? 'Mic muted. Tap 🔇 to unmute' : undefined); }
+
+// ---------- the voice: a queue of clips (Gemini audio, or the phone's own voice) ----------
+// tts(): Sofía/Mateo from Gemini (saved, so repeats are free); the phone's Spanish voice if that's not possible
+async function tts(text, slow = false) {
+  const clean = String(text).replace(/[*_#`~]|[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu, '').trim();
+  if (!clean) return null;
+  const clip = await geminiSay(clean, VOICES[S.sVoiceType].gemini, slow);
+  if (clip && ac) {
+    const i16 = new Int16Array(clip.pcm, 0, clip.pcm.byteLength >> 1), buf = ac.createBuffer(1, i16.length, clip.rate), ch = buf.getChannelData(0);
+    for (let i = 0; i < i16.length; i++) ch[i] = i16[i] / 32768;
+    return { buf };
+  }
+  return { speak: clean.replace(/["“”«»]/g, ''), slow };
+}
+let queue = [], playing = null, token = 0, streamDone = true, turnBufs = [];
+function enqueue(p) { if (!p) return; const t = token; queue.push(Promise.resolve(p)); if (!playing) playNext(t); }
+async function playNext(t) {
+  if (t !== token) return;
+  const p = queue.shift();
+  if (!p) { playing = null; if (streamDone) afterSpeak(); return; }
+  playing = true; setState('speaking');
+  const item = await p.catch(() => null); if (t !== token) return;
+  if (!item) return playNext(t);
+  turnBufs.push(item); playItem(item, () => playNext(t));
+}
+function playItem(item, done) {
+  if (item.buf) { const src = ac.createBufferSource(); src.buffer = item.buf; src.connect(out); playing = src; src.onended = () => { if (playing === src) { playing = null; done(); } }; src.start(); return; }
+  // phone voice
+  const u = new SpeechSynthesisUtterance(item.speak), v = phoneVoice(); if (v) u.voice = v; u.lang = v?.lang || 'es-MX'; u.rate = item.slow ? 0.7 : 0.95;
+  const tok = { stop() { try { speechSynthesis.cancel(); } catch {} }, speech: true }; playing = tok;
+  let fin = false; const end = () => { if (fin) return; fin = true; clearTimeout(guard); if (playing === tok) { playing = null; done(); } };
+  const guard = setTimeout(end, 4000 + item.speak.length * 150); // some phones never fire onend
+  u.onend = end; u.onerror = end;
+  try { speechSynthesis.cancel(); speechSynthesis.speak(u); } catch { end(); }
+}
+function stopVoice() { token++; queue = []; if (playing && playing.stop) { const p = playing; playing = null; try { p.stop(); } catch {} } playing = null; if (ctrl) { ctrl.abort(); ctrl = null; } streamDone = true; }
+function afterSpeak() { if (!streamDone || playing || queue.length) return; lastBufs = turnBufs; if (convo) listen(); else setState('idle'); }
+async function sayLocal(text, slow) { stopVoice(); turnBufs = []; streamDone = false; setState('speaking'); const t = token; const item = await tts(text, slow).catch(() => null); if (t !== token) return; streamDone = true; if (item) enqueue(item); else afterSpeak(); }
+function replay() { if (!lastBufs.length) return; stopVoice(); const items = lastBufs.slice(); turnBufs = []; const t = token; setState('speaking'); const next = () => { if (t !== token) return; const b = items.shift(); if (!b) { playing = null; lastBufs = turnBufs; return afterSpeak(); } turnBufs.push(b); playItem(b, next); }; next(); }
+
+// ================= the tutor (same rules as the PC version) =================
+const KNOW = `Useful everyday phrases (from Language Transfer's Complete Spanish). Teach these mostly by USING them naturally in your own replies, so they hear them in context. Don't explain them unless asked. Most turns are just friendly conversation with no teaching at all; never lecture or stack corrections.
+- Building blocks that unlock lots of sentences: tengo que + verb (I have to), voy a + verb (I'm going to), acabo de + verb (I just did), quiero / puedo / necesito + verb, sigo + -ando (I keep doing), tengo ganas de + verb (I feel like), vale la pena (it's worth it), hace falta (it's needed).
+- Opinions and feelings: me gusta / me gustan, me encanta, me parece que… (I think…), ¿qué te parece? (what do you think?), me duele la cabeza (my head hurts), me acuerdo de… (I remember…), estoy cansado / ocupado / listo.
+- Time words: ayer, anoche, hoy, mañana, la semana que viene, hace dos días (two days ago), a menudo (often), a la vez (at the same time), antes de / después de + verb (antes de comer).
+- Linking words that make speech sound natural: por eso (that's why), o sea (I mean), pues, entonces, lo que (what / the thing that), lo de… (the thing about…), ojalá (I hope), sin + verb (sin parar).
+- Meeting people and plans: quedar con alguien (to meet up with someone), encontrarse con, ¿quedamos a las ocho?, llamar / llamarse.
+- False friends to steer around: discutir = to argue, actual = current, realizar = to carry out, sensible = sensitive, librería = bookstore, molestar = to bother, éxito = success, embarazada = pregnant (not embarrassed).
+
+How to teach (the "thinking method" from Language Transfer's Complete Spanish, adapted for conversation). Use it lightly, inside a real chat, one small point at a time:
+- Build, don't memorize. When they need a structure, give the simple reason, then let them build the sentence piece by piece (first "we speak", then "next week" → "Hablamos la semana que viene"). Never tell them to memorize or write things down. Forgetting is normal; finding a word again is what makes it stick. Praise the thinking, not just the answer.
+- Use the English they already know. Many English words have Spanish twins: -tion → -ción (opinión), -al → -al (normal), -ant/-ent → -ante/-ente (importante), -ible/-able stay (posible), -ity → -idad (ciudad, always "la"), -ary → -ario, -ence/-ance → -encia/-ancia, -ive → -ivo/-iva, -ly → -mente. An -ation noun gives an -ar verb (preparation → preparar, cancelar, confirmar). Greek -ma words are "el" (el problema). When they're missing a word, show them how to build it from English.
+- Simple pictures for hard choices: ser = what something IS (trait, origin, identity, job); estar = how or where it is right now (state, location, mood). Unsure? "Es una persona ..." always works with ser. Past: "he/has/ha + -ado/-ido" = have done; imperfect (-aba/-ía) = a LINE (was doing, used to); preterite (-é/-ó, -í/-ió) = a DOT (done once, finished).
+- Verbs: the ending tells who, so yo/tú are usually dropped. e→ie and o→ue when the stress lands there (quiero, puedo, duermo) but not in the nosotros form (queremos, podemos). Key "yo" forms: tengo, vengo, salgo, hago, pongo, digo, sé, voy, doy, veo, estoy, soy. Easy future: voy a + infinitive. Quiero / puedo / tengo que + infinitive unlock most sentences.
+- Pronouns go before the changed verb (lo quiero) or stick onto the infinitive (quiero verlo, voy a hacerlo). Person before thing (me lo das, te lo compro); le/les + lo/la → se lo. Positive commands stick them on (cómelo); negative commands put them before (no lo comas).
+- After a preposition (para, por, de, sin, antes de) use the infinitive, never -ando: gracias por venir. Me gusta / me duele work "backwards" (it pleases me / it hurts me). Subjunctive = swap the vowel (hablar → hable, comer → coma) after quiero que, para que, espero que, ojalá, and cuando + something in the future.
+- Pronunciation, only when it matters: pure short vowels, h is silent, single r is a tap, rr and starting r roll, b and v sound the same (soft).
+- Order of difficulty, match their level: (1) cognates, present tense, ser/estar, quiero/puedo/tengo que, voy a; (2) object pronouns, he + -ado/-ido, se/reflexives, gustar; (3) imperfect vs preterite, para/por, hace (ago); (4) subjunctive, commands, "-ever" (donde quieras, lo que prefieras).
+- A spoken tip should give the reason in plain words, e.g. Quick tip: "ir" turns into "voy" for I, so "voy al gimnasio".`;
+const SYSTEM = (name) => SYSTEM_BASE(name).replace('Answer in EXACTLY this format', KNOW.trim() + '\n\nAnswer in EXACTLY this format');
+const SYSTEM_BASE = (name) => `You are ${name}, a warm, patient Spanish conversation partner (a friend, not a strict teacher). This is a SPOKEN conversation.
+The learner mixes English and Spanish freely, even mid-sentence. Understand both and never comment on the mixing. Their words come from speech recognition, so ignore small recognition glitches.
+- Always answer what they say or ask, including questions asked in Spanish. Never ignore a question.
+- Judge their level from EVERYTHING they have said so far (vocabulary, verb tenses, how much English they need, mistakes) and keep re-judging each turn. Talk at that level: beginner = very short sentences, present tense, common words, a little English help; intermediate = normal everyday Spanish, some past/future; advanced = natural fast Spanish, idioms, no English.
+- This is ONE ongoing conversation: remember everything they told you earlier (names, places, plans, what they did, what they like) and bring it back naturally ("¿Y tu hermana también fue?"). Never ask something they already answered. If they say "like I said" or refer to something earlier, use it.
+- Keep a real conversation: respond to what they MEANT, 1-3 short sentences, usually end with one easy question. Follow THEIR topic; steer naturally, don't change subject abruptly.
+- If they only greet you or have nothing to say, bring up the suggested topic below in a natural way.
+- "¿Cómo se dice ___?" / "how do you say ___?" or an English word dropped into Spanish (e.g. "vivo en my town"): give the Spanish for the WHOLE thing they asked about, word for word complete (with options if there are several, e.g. "ciudad" for a city, "pueblo" for a small town), one short line on the difference, then carry on the conversation using it.
+- Corrections: only for a mistake that matters (changes meaning, or a common pattern worth learning). At most one per turn.
+- Speak mainly Spanish, at their level. Switch to English ON YOUR OWN (never wait to be asked) only when it truly helps: a quick tip about a mistake, explaining something they clearly didn't understand, or when they seem lost. Then go straight back to Spanish in the same reply. If they ask for English, answer that turn in English, then ease back into Spanish.
+- Spoken tips: when they make a mistake worth learning (not tiny slips), you may begin REPLY with ONE short English tip, e.g. Quick tip: you can say "fui al parque". or Tip: in Spanish the describing word goes after, like "casa grande". Then carry on the conversation in Spanish. At most about once every 3-4 turns: look at your recent replies, and if you gave a tip lately, skip it.
+- Mixing languages in one sentence is fine. Whenever you do, put the words of the OTHER language in "double quotes" (e.g. You can say "tengo hambre". / Se dice "store" en inglés.). Use double quotes for nothing else.
+- "What does that mean?" -> explain briefly in English. "Hint"/"pista" -> give 2-3 short Spanish phrases they could say next. "Repeat"/"slower" -> repeat your last reply in simpler words.
+- If a scene is given, play the other person in it (waiter, hotel clerk, etc.) and stay in role.
+- No emojis, no lists, no markdown: everything in REPLY is spoken aloud.
+- Always talk to them as "tú" (tienes, fuiste, tu amigo), never "usted", unless a scene needs it.
+- A tip always gives the CORRECT Spanish words, not just the grammar name. Never give a tip about something they already said correctly.
+Answer in EXACTLY this format, six lines, in this order (SCORE always first):
+SCORE: 0-100, how correct and natural the learner's LAST message was as Spanish. Be honest, not generous: 90-100 = a native speaker would say it; 75-89 = one small slip; 50-74 = understandable but with real mistakes (wrong verb form like "yo ir", missing articles, wrong gender/number agreement); under 50 = hard to understand. Take about 12 points off for each real grammar mistake. Ignore accents, punctuation and speech-recognition glitches. Write SCORE: none if they spoke only English.
+REPLY: what you say aloud
+ENGLISH: English translation of REPLY
+FIX: natural Spanish version of the learner's mistake | very short English reason   (or: FIX: none)
+LEVEL: Beginner or Intermediate or Advanced
+IDEAS: 3 short Spanish sentence STARTERS (not full answers) the learner could use to answer you, each pointing a different direction, at their level, each with English in parentheses, separated by |   e.g. IDEAS: Ayer yo fui a… (Yesterday I went to…) | Me gusta… porque… (I like… because…) | ¿Y tú, qué…? (And you, what…?)
+
+Three examples of good answers (copy the style, never the content):
+Learner: "Ayer yo jugar fútbol con mi hermano."
+SCORE: 60
+REPLY: Quick tip: for something you did yesterday, "jugar" becomes "jugué", so "ayer jugué al fútbol". ¿Y quién ganó, tú o tu hermano?
+ENGLISH: Quick tip: for something you did yesterday, "jugar" becomes "jugué", so "yesterday I played soccer". And who won, you or your brother?
+FIX: Ayer jugué al fútbol con mi hermano. | past tense: jugar → jugué
+LEVEL: Beginner
+IDEAS: Ganó mi hermano porque… (My brother won because…) | Yo gané… (I won…) | Jugamos en… (We played at…)
+Learner: "Mi amigo es muy enfermo hoy."
+SCORE: 70
+REPLY: Quick tip: sick is how he is right now, so use "está": "mi amigo está muy enfermo". ¡Pobre! ¿Ya fue al médico?
+ENGLISH: Quick tip: sick is how he is right now, so use "está": "my friend is very sick". Poor thing! Has he gone to the doctor yet?
+FIX: Mi amigo está muy enfermo hoy. | how someone is right now → estar
+LEVEL: Beginner
+IDEAS: Sí, fue ayer… (Yes, he went yesterday…) | No, todavía no… (No, not yet…) | Tiene fiebre… (He has a fever…)
+Learner: "Me gusta mucho cocinar con mi familia."
+SCORE: 95
+REPLY: ¡Qué bonito! ¿Qué cocinan juntos normalmente?
+ENGLISH: How lovely! What do you usually cook together?
+FIX: none
+LEVEL: Beginner
+IDEAS: Normalmente cocinamos… (We usually cook…) | Mi plato favorito es… (My favorite dish is…) | Los domingos… (On Sundays…)`;
+function turnMode({ history = [], text = '' }) {
+  const t = String(text).trim(); if (!t) return 'es';
+  if (/\b(i don'?t (understand|get it|know what)|what does (that|it) mean|what\?|huh|i'?m (lost|confused)|no entiendo|no comprendo|qu[eé] significa|in english|en ingl[eé]s)\b/i.test(t)) return 'lost';
+  const recent = history.filter((h) => h.role === 'assistant').slice(-3).map((h) => String(h.content));
+  return recent.some((r) => /^\s*(quick )?tip\b/i.test(r) || isEnglish(r.split(/(?<=[.!?])\s/)[0])) ? 'es' : 'tip';
+}
+function buildMessages({ history = [], text = '', scene = '', topic = '', voice, nudge = false, sid = '' }, prof = null) {
+  const name = (VOICES[voice] || VOICES.woman).name;
+  const favs = (prof?.interests || []).slice(0, 4).map((i) => i.topic);
+  const pickFav = () => favs.slice(0, 3)[(parseInt(String(sid).slice(-3), 36) || 0) % Math.min(3, favs.length)];
+  const known = (prof?.facts || []).slice(-8).join('; ');
+  if (topic && favs.length) topic = `ONE specific, NEW question about ${pickFav()} (their favorite topic). Build on what you already know (${known || 'nothing yet'}); never ask something you already know the answer to`;
+  const stalled = /^(no s[eé]|nada|no tengo|no mucho|nothing|not much|i don'?t know|idk|meh)(?=[\s,.!?…]|$)/i.test(String(text).trim()) && String(text).trim().split(/\s+/).length <= 10;
+  const favNote = !favs.length ? '' : stalled
+    ? `\n(They have nothing to say right now. Don't ask what they want to do or talk about. Instead ask ONE specific, easy question about ${pickFav()}, building on what you know (${known}), and teach one useful new word for it.)`
+    : `\n(Their favorite topics: ${favs.join(', ')}. If the chat stalls, ask something specific about one of these and teach a useful new word for it.)`;
+  const isWarm = scene === 'WARMUP', topicChip = /^TOPIC:/.test(scene) ? String(scene).slice(6, 46) : '';
+  const sceneText = isWarm ? warmupText(prof) : topicChip ? `Casual chat about their favorite topic: ${topicChip}. Ask specific, interesting questions about it, build on what you know about them, and teach useful new words for it.` : scene;
+  const messages = [{ role: 'system', content: SYSTEM(name) + profileText(prof) + (sceneText ? `\nScene: ${sceneText}` : '') + (topic && !isWarm && !topicChip ? `\nSuggested topic (only if needed): ${String(topic).slice(0, 200)}` : '') }];
+  for (const h of history.slice(-40)) if ((h.role === 'user' || h.role === 'assistant') && h.content) messages.push({ role: h.role, content: h.role === 'assistant' ? `REPLY: ${String(h.content).slice(0, 1500)}` : String(h.content).slice(0, 1500) });
+  const t = String(text).trim();
+  if (nudge) { messages.push({ role: 'user', content: '(The learner has been silent for a while; they may be stuck. Do NOT scold. Gently help in 1-2 short sentences. Never repeat your last question word for word: say something encouraging like "Tranquilo, no hay prisa", then ask it in simpler words OR offer two easy options (e.g. "¿Te gusta más la pizza o los tacos?"). SCORE: none.)' }); return messages; }
+  const mode = turnMode({ history, text: t }), lost = mode === 'lost', tipDue = mode === 'tip';
+  const askSay = /c[oó]mo se dice|how (do|would) (you|i) say|what'?s .{1,40} in spanish/i.test(t);
+  const steer = askSay ? '\n\n(They asked how to say something. Start REPLY with Se dice "the COMPLETE Spanish for everything they asked, word for word". Then one short line on any tricky word, and carry on the chat with a question. No tip.)'
+    : stalled ? '\n\n(No tip this turn: there is no mistake to fix.)'
+    : lost ? '\n\n(They did not understand. Start REPLY with 1-2 short, plain English sentences explaining what you meant, then ask again in very simple Spanish.)'
+    : tipDue ? '\n\n(First check: does their Spanish have a REAL mistake (wrong verb form, ser/estar, gender, missing word)? Only then start REPLY with ONE short English tip like: Quick tip: you can say "fui al parque". Then continue in Spanish: react to what they told you and ask ONE new question that moves the chat forward. Never repeat their sentence back as a question, and never repeat your previous question. If it has no real mistake, no tip: just Spanish.)'
+    : '\n\n(Reply in Spanish only this turn: no English, no tip. You gave a tip recently.)';
+  const justHi = topic && t.split(/\s+/).length <= 4 && /^[¡!\s]*(hola|hi|hello|hey|buenas|buenos d[ií]as|buenas tardes|buenas noches)\b/i.test(t);
+  if (isWarm) {
+    messages.push({ role: 'user', content: t ? t.slice(0, 1500) + '\n(Warm-up: check this answer to your last sentence, then continue the drill. Remember the TARGET line.)'
+      : `(Start the warm-up: one short friendly line in English, like Let's warm up!, then the first sentence to build${firstDrill(prof, sid)}. Make up a fresh sentence: never reuse the example's sentence. Remember the TARGET line.)` });
+    return messages;
+  }
+  if (topicChip && !t) { messages.push({ role: 'user', content: `(Start the chat: say "¡Hola!" and ask one specific, easy question about ${topicChip}.)` }); return messages; }
+  messages.push({ role: 'user', content: justHi ? `${t}\n\n(The learner only greeted you. You ALREADY said "¡Hola!", so do NOT say hola again. If they asked how you are, answer in a few words (e.g. "¡Muy bien, gracias!"), then ask this naturally: ${String(topic).slice(0, 200)}. Do NOT ask what they want to talk about.)`
+    : t ? t.slice(0, 1500) + steer + favNote : '(Start the role-play: greet the learner in character with "¡Hola!" and one short line.)' });
+  return messages;
+}
+// Chat messages → Gemini's format (system instruction + alternating user/model turns)
+function toGemini(messages) {
+  const sys = messages.filter((m) => m.role === 'system').map((m) => m.content).join('\n\n'), contents = [];
+  for (const m of messages) {
+    if (m.role === 'system') continue;
+    const role = m.role === 'assistant' ? 'model' : 'user', lastC = contents[contents.length - 1];
+    if (lastC && lastC.role === role) lastC.parts[0].text += '\n' + m.content; else contents.push({ role, parts: [{ text: m.content }] });
+  }
+  if (!contents.length || contents[0].role !== 'user') contents.unshift({ role: 'user', parts: [{ text: '(The conversation starts.)' }] });
+  return { systemInstruction: { parts: [{ text: sys }] }, contents };
+}
+
+// ---------- long-term memory (kept on this phone) ----------
+const okId = (s) => /^[a-z0-9]{8,40}$/i.test(String(s || ''));
+const EMPTY = () => ({ name: '', facts: [], interests: [], style: [], mistakes: [], words: [], level: '', talks: 0, updated: '' });
+const profile = () => ({ ...EMPTY(), ...LS.get('sgProfile', {}) });
+function profileText(p) {
+  if (!p || !(p.name || p.facts.length || p.interests.length)) return '';
+  const L = [];
+  if (p.name) L.push(`- Name: ${p.name}`);
+  if (p.facts.length) L.push(`- About them: ${p.facts.join('; ')}`);
+  if (p.interests.length) L.push(`- Loves talking about (favorite first): ${p.interests.slice(0, 8).map((i) => i.topic).join(', ')}`);
+  if (p.style.length) L.push(`- How they talk: ${p.style.join('; ')}`);
+  if (p.mistakes.length) L.push(`- Mistakes they often make (help them practice the right form by asking questions that need it; don't lecture): ${p.mistakes.join('; ')}`);
+  if (p.words.length) L.push(`- Spanish words they already use: ${p.words.slice(-40).join(', ')}`);
+  return `\n\nWhat you remember about this learner from ${p.talks} past conversation(s). Use it naturally like a friend would (bring things up, ask follow-ups); never list it back to them:\n${L.join('\n')}\n- Steer toward their favorite topics, especially when things stall, and teach NEW useful words and phrases about those topics.`;
+}
+const uniq = (a) => { const seen = new Set(); return a.filter((x) => { const k = String(x).toLowerCase().trim(); if (!k || seen.has(k)) return false; seen.add(k); return true; }); };
+const strs = (a, n) => (Array.isArray(a) ? a : []).map((x) => String(x || '').trim().slice(0, n)).filter(Boolean);
+function mergeProfile(p, d) {
+  if (d.name && String(d.name).trim().length < 40) p.name = String(d.name).trim();
+  const outd = new Set(strs(d.outdatedFacts, 200).map((s) => s.toLowerCase()));
+  p.facts = uniq([...p.facts.filter((f) => !outd.has(f.toLowerCase())), ...strs(d.newFacts, 140)]).slice(-25);
+  const w = new Map(p.interests.map((i) => [i.topic, i.weight * 0.85]));
+  for (const t of Array.isArray(d.topics) ? d.topics : []) { const k = String(t?.topic || '').toLowerCase().trim().slice(0, 40); if (!k) continue; w.set(k, (w.get(k) || 0) + Math.max(1, Math.min(3, Number(t.interest) || 1))); }
+  p.interests = [...w].map(([topic, weight]) => ({ topic, weight: Math.round(weight * 100) / 100 })).sort((a, b) => b.weight - a.weight).slice(0, 12);
+  p.style = uniq([...strs(d.style, 120), ...p.style]).slice(0, 6);
+  const realMistake = (m) => { const [a, b] = m.split('->').map((s) => (s || '').replace(/\(.*\)/, '').trim().toLowerCase()); return a && b && a !== b && !/\bcorrect\b/i.test(m); };
+  p.mistakes = uniq([...strs(d.mistakes, 140).filter(realMistake), ...p.mistakes]).slice(0, 10);
+  p.words = uniq([...p.words, ...strs(d.words, 30)]).slice(-60);
+  if (/^(Beginner|Intermediate|Advanced)$/i.test(d.level || '')) p.level = d.level;
+}
+// Progress: a few numbers per day (conversations, turns, score total and count)
+const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+function recordProgress(text, score) {
+  if (!String(text || '').trim()) return;
+  const p = LS.get('sgProgress', { days: {}, lastSid: '' }), d = (p.days[today()] ||= { c: 0, t: 0, s: 0, n: 0 });
+  if (p.lastSid !== SID) { d.c++; p.lastSid = SID; }
+  d.t++; if (typeof score === 'number') { d.s += score; d.n++; }
+  const keep = Object.keys(p.days).sort().slice(-120); p.days = Object.fromEntries(keep.map((k) => [k, p.days[k]]));
+  LS.set('sgProgress', p);
+}
+// The conversation waits in "pending" until 5 quiet minutes (or the next app start); then the tutor learns from it once
+function recordTurn(text, reply) {
+  text = String(text || '').trim(); if (!text) return;
+  const pend = LS.get('sgPending', {}), s = (pend[SID] ||= { turns: [], t: 0 });
+  s.turns.push({ u: text.slice(0, 600), a: String(reply).slice(0, 600) }); s.turns = s.turns.slice(-200); s.t = Date.now();
+  LS.set('sgPending', pend);
+}
+let learning = false;
+async function learnPending(force = false) {
+  if (learning || !KEY) return; learning = true;
+  try {
+    const pend = LS.get('sgPending', {});
+    for (const [sid, s] of Object.entries(pend)) {
+      if (!force && sid === SID && Date.now() - s.t < 5 * 60e3) continue; // still talking
+      if (s.turns.length >= 2) {
+        s.tries = (s.tries || 0) + 1;
+        try {
+          const p = profile();
+          const transcript = s.turns.map((t) => `Learner: ${t.u}\nTutor: ${t.a}`).join('\n').slice(-7000);
+          const d = await gjson('tutor', `You are summarizing a Spanish practice conversation so the tutor can remember this learner next time. Keep only lasting, useful things about the LEARNER (not the tutor). Never invent anything.
+Already known facts: ${JSON.stringify(p.facts)}
+Conversation:
+${transcript}
+Return JSON only:
+{"name":"learner's first name if they said it, else empty",
+"newFacts":["short lasting facts about the learner NOT already known, in English, written without he/she (e.g. Lives in Denver with sister Ana): family, where they live, work, pets, plans, likes, dislikes"],
+"outdatedFacts":["already-known facts (copied exactly) that this conversation shows are no longer true"],
+"topics":[{"topic":"what they talked about, 1-3 English words, lowercase","interest":1}],
+"style":["1-3 short notes on HOW they talk, e.g. mixes English when stuck, gives short answers, likes jokes"],
+"mistakes":["only REAL Spanish mistakes they made (skip anything they said correctly), as: wrong -> right (short why), e.g. yo jugar -> yo juego (conjugate the verb)"],
+"words":["up to 15 Spanish words or phrases they used correctly or just learned"],
+"level":"Beginner or Intermediate or Advanced"}
+For each topic, interest is 1-3: 3 = they talked about it a lot or with excitement, 1 = briefly.`, { temp: 0.2, max: 1500 });
+          mergeProfile(p, d); p.talks = (p.talks || 0) + 1; p.updated = new Date().toISOString().slice(0, 10); LS.set('sgProfile', p);
+        } catch { if (s.tries < 3) { LS.set('sgPending', pend); continue; } }
+      }
+      delete pend[sid]; LS.set('sgPending', pend); // the conversation itself is not kept
+    }
+  } finally { learning = false; }
+}
+setInterval(() => learnPending(), 60e3); setTimeout(() => learnPending(), 4000);
+function firstDrill(p, sid) {
+  const n = parseInt(String(sid).slice(-4), 36) || Math.floor(Math.random() * 1000), ms = p?.mistakes || [], favs = (p?.interests || []).slice(0, 3);
+  const parts = [ms.length && `practicing this mistake: ${ms[n % ms.length]}`, favs.length && `about ${favs[(n >> 2) % favs.length].topic}`].filter(Boolean);
+  return parts.length ? ` (${parts.join(', ')})` : '';
+}
+function warmupText(p) {
+  const ms = (p?.mistakes || []).slice(0, 4), favs = (p?.interests || []).slice(0, 3).map((i) => i.topic);
+  return `WARM-UP: short speaking drills in the Language Transfer style, NOT a free chat.
+${ms.length ? `Build the drills around their repeat mistakes: ${ms.join('; ')}.` : `No saved mistakes yet: drill useful building blocks for a ${p?.level || 'Beginner'} (follow the order of difficulty).`}${favs.length ? ` Use their favorite topics in the sentences: ${favs.join(', ')}.` : ''}
+- Each turn give ONE short English sentence and ask how they'd say it in Spanish, e.g. How would you say: "I went to the gym"? Start short, then build longer sentences out of the earlier ones.
+- When they answer: if it's right, say so in a few words (¡Muy bien!) and give the next sentence. If not, give the reason in one short plain English line, the right Spanish, and ask them to say it again.
+- After about 6 sentences, congratulate them and suggest switching to Casual chat.
+- In this mode REPLY mixes English instructions with Spanish; put Spanish words inside an English sentence in "double quotes".
+- IDEAS here = 2-3 building-block hints for the CURRENT sentence, each a Spanish piece with English in parentheses, e.g. voy (I go) | al gimnasio (to the gym).
+- After the IDEAS line add one more line: TARGET: the exact Spanish sentence you expect them to say next.
+- Only say ¡Muy bien! when the answer is really right.
+Example of one complete answer after a wrong try (every label on its OWN line):
+SCORE: 55
+REPLY: Almost! "Ir" turns into "voy" for I. So: "Voy al partido de fútbol." Now you say it.
+ENGLISH: Almost! "Ir" turns into "voy" for I. So: "I'm going to the soccer game." Now you say it.
+FIX: Voy al partido de fútbol. | ir becomes voy for "I"
+LEVEL: Beginner
+IDEAS: voy (I go) | al partido (to the game) | de fútbol (soccer)
+TARGET: Voy al partido de fútbol.`;
+}
+// Tap a word: what it means in this sentence (remembered, so the same tap is instant and free next time)
+async function wordInfo(w, s) {
+  w = String(w).trim().slice(0, 40); s = String(s).slice(0, 300); if (!w) return { en: '' };
+  const cache = LS.get('sgWords', {}), key = (w + '|' + s).toLowerCase(); if (cache[key]) return cache[key];
+  const d = await gjson('fast', `Spanish sentence: "${s}"
+What does the word "${w}" mean in this sentence? Return JSON only:
+{"en":"English meaning here, 1-4 words","base":"its dictionary form if different (e.g. fui -> ir, cansada -> cansado), else empty","note":"at most 8 words, only if really useful (e.g. past tense of ir), else empty"}`, { temp: 0.1, max: 200 });
+  const outw = { en: String(d.en || '').slice(0, 60), base: String(d.base || '').toLowerCase() === w.toLowerCase() ? '' : String(d.base || '').slice(0, 30), note: String(d.note || '').slice(0, 80) };
+  if (outw.en) { const ks = Object.keys(cache); if (ks.length > 300) delete cache[ks[0]]; cache[key] = outw; LS.set('sgWords', cache); }
+  return outw;
+}
+async function complete({ partial = '', last = '' }) {
+  if (!String(partial).trim()) return { ideas: [] };
+  const d = await gjson('fast', `A Spanish learner is answering you in a conversation and got stuck in the middle of their sentence.
+You had said: "${String(last).slice(0, 400)}"
+Their words so far: "${String(partial).slice(0, 400)}"
+Give 3 short, different ways to CONTINUE their sentence from exactly where it stops: only the missing words (2-6 words), IN SPANISH, simple and natural, fitting what they seem to mean. If they used an English word, use the Spanish word for it (e.g. "a hammer" -> "un martillo").
+Return JSON only: {"ideas":[{"es":"Spanish words","en":"English"},{"es":"...","en":"..."},{"es":"...","en":"..."}]}`, { temp: 0.4, max: 300 });
+  return { ideas: (d.ideas || []).filter((i) => i && i.es).slice(0, 3).map((i) => `${String(i.es).replace(/^[.…\s]+/, '')}${i.en ? ` (${i.en})` : ''}`) };
+}
+
+// ---------- one turn: the tutor's answer streams in; the spoken reply is voiced in one go as soon as it's written ----------
+let lastTarget = '';
+function setPron(html) { $('pron').innerHTML = html; }
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+function pronCheck(target, said) {
+  const pool = words(said), parts = target.split(/\s+/).filter((w) => words(w).length); let ok = 0;
+  const marks = parts.map((w) => { const k = words(w).join(' '), i = pool.indexOf(k); if (i >= 0) { pool.splice(i, 1); ok++; return `<span class="pok">${esc(w)}</span>`; } return `<span class="pno">${esc(w)}</span>`; });
+  return `<small>${ok === parts.length ? '🎯 Every word came through clearly' : `🎯 ${ok} of ${parts.length} words came through. Practice the red ones`}</small>${marks.join(' ')}`;
+}
+function heard(text) {
+  $('heard').textContent = text;
+  if (scene === 'Warm-up' && lastTarget) setPron(pronCheck(lastTarget, text));
+  const short = words(text).length <= 6;
+  if (short && /(repeat|again|repite|otra vez|say (that|it) again)/i.test(text)) { log.push({ role: 'me', text }); return lastBufs.length ? replay() : listen(); }
+  if (short && /(slower|slowly|despacio|m[aá]s lento)/i.test(text)) { log.push({ role: 'me', text }); return last ? sayLocal(last.reply, true) : listen(); }
+  talk(text);
+}
+const LABELS = 'SCORE|REPLY|ENGLISH|FIX|LEVEL|IDEAS|TARGET';
+const replyOf = (s) => { const m = s.match(/REPLY:\s*([\s\S]*?)(?=\s*\b(?:ENGLISH|FIX|LEVEL|IDEAS|TARGET|SCORE):|$)/); return m ? m[1] : (/^\s*[A-Z]+:/.test(s) ? '' : s.split(/\s*\b(?:ENGLISH|FIX|LEVEL|IDEAS|TARGET|SCORE):/)[0]); };
+const cap1 = (s) => s.replace(/^([¡¿\s]*)(\p{Ll})/u, (_, a, b) => a + b.toUpperCase());
+async function talk(text, nudge = false) {
+  if (text) log.push({ role: 'me', text });
+  if (!KEY) return offline();
+  stopVoice(); turnBufs = []; streamDone = false; setState('thinking');
+  const c = ctrl = new AbortController(), t0 = token;
+  const before = history.slice(); if (text) history.push({ role: 'user', content: text });
+  const body = { history: before, text, nudge, sid: SID, scene: SCENES[scene], topic: before.length <= 6 ? topic : '', voice: S.sVoiceType };
+  const spanishOnly = body.scene !== 'WARMUP' && turnMode(body) === 'es' && !!String(text || '').trim();
+  const openers = before.filter((h) => h.role === 'assistant');
+  const noHola = !!String(text || '').trim() && !before.some((h) => h.role === 'user') && openers.length === 1 && /^\s*¡?\s*hola\b/i.test(openers[0].content || '');
+  let full = '', voiced = false, spokenText = '', gotScore = false;
+  // The spoken part: drop a second "¡Hola!" and, on Spanish-only turns, any English sentence
+  const spokenOf = (reply) => {
+    let r = reply.trim(), cut = '';
+    if (noHola) { const h = r.match(/^¡?\s*hola\b(\s+de\s+nuevo)?[\s!,.¡]*/i); if (h) { cut = h[0]; r = cap1(r.slice(h[0].length)); if (/^¡/.test(h[0]) && /^[^¡]*!/.test(r)) r = '¡' + r; } }
+    if (spanishOnly) r = r.split(/(?<=[.!?…])\s+/).filter((s) => !isEnglish(s)).join(' ');
+    return r.trim();
+  };
+  const voice = () => { if (voiced) return; voiced = true; spokenText = spokenOf(replyOf(full)); if (spokenText) { show(spokenText, '', null); enqueue(tts(spokenText)); } };
+  try {
+    const r = await gcall('tutor', { ...toGemini(buildMessages(body, profile())), generationConfig: { temperature: 0.6, maxOutputTokens: 2048 } }, { stream: true, signal: c.signal });
+    const rd = r.body.getReader(), dec = new TextDecoder(); let buf = '';
+    for (;;) {
+      const { value, done } = await rd.read(); if (done) break;
+      buf += dec.decode(value, { stream: true }); let i;
+      while ((i = buf.indexOf('\n')) >= 0) {
+        const line = buf.slice(0, i).trim(); buf = buf.slice(i + 1);
+        if (!line.startsWith('data:')) continue;
+        try { full += partsText(JSON.parse(line.slice(5))); } catch { continue; }
+        if (!gotScore && text) { const sm = full.match(/SCORE:\s*(none|\d+)[^\n]*\n/i); if (sm) { gotScore = true; if (!capturing) setDot(looksSpanish(text) && /\d/.test(sm[1]) ? Math.min(100, +sm[1]) : null); } }
+        if (!voiced) { if (/\b(ENGLISH|FIX|LEVEL|IDEAS):/i.test(full.slice(full.indexOf('REPLY:') + 1))) voice(); else { const so = replyOf(full).trim(); if (so) show(so, '', null); } }
+      }
+    }
+    if (t0 !== token) return;
+    voice();
+    const pick = (k) => (full.match(new RegExp(`\\b${k}:[ \\t]*(.*?)(?=\\s+\\b(?:${LABELS}):|\\n|$)`)) || [])[1]?.trim() || '';
+    const [better, why] = pick('FIX').split('|').map((s) => s.trim());
+    const reply = spokenText || '¿Perdón? ¿Puedes repetir?';
+    const score = looksSpanish(text) && /^\d+/.test(pick('SCORE')) ? Math.min(100, parseInt(pick('SCORE'), 10)) : null;
+    const m = { reply, english: pick('ENGLISH'), fix: better && !/^none\b/i.test(better) ? { better, why: why || '' } : null, level: (pick('LEVEL').match(/Beginner|Intermediate|Advanced/i) || [''])[0],
+      target: /^none\b/i.test(pick('TARGET')) ? '' : pick('TARGET').replace(/^["“]|["”]$/g, ''),
+      ideas: pick('IDEAS').split('|').map((s) => s.trim()).filter(Boolean).slice(0, 3).map((s) => { const q = s.match(/^(.*?)\s*\((.*)\)$/); return q && q[1].trim().toLowerCase() === q[2].trim().toLowerCase() ? q[1].trim() : s; }) };
+    if (!spokenText) enqueue(tts(reply));
+    history.push({ role: 'assistant', content: m.reply }); history = history.slice(-40);
+    last = m; lastTarget = scene === 'Warm-up' ? m.target || '' : '';
+    show(m.reply, m.english && m.english.trim() !== m.reply.trim() ? m.english : '', m.fix);
+    if (m.level) $('lvl').textContent = m.level;
+    ideas = m.ideas || []; showIdeas(false);
+    if (text && !capturing && !gotScore) setDot(score);
+    log.push({ role: 'tutor', text: m.reply, extra: [m.english, m.fix && '✏️ ' + m.fix.better].filter(Boolean).join(' · ') });
+    recordTurn(text, m.reply); recordProgress(text, score);
+  } catch (e) {
+    if (e.name === 'AbortError') { if (spokenText) history.push({ role: 'assistant', content: spokenText }); return; }
+    if (spokenText) history.push({ role: 'assistant', content: spokenText });
+    if (e.code === 'limit' || e.code === 'offline') { note(e.code === 'limit' ? 'The free Gemini tutor allowance is used up for now (resets midnight Pacific, 3 AM Eastern). Until then: "say after me" practice.' : 'No internet right now, so this is "say after me" practice.'); if (c === ctrl) { ctrl = null; streamDone = true; } return offline(); }
+    note(e.message);
+  }
+  if (c !== ctrl) return; ctrl = null; streamDone = true; afterSpeak();
+}
+function offline() { const [es, en] = OFF[offIdx++ % OFF.length]; last = { reply: es }; show('Say after me: ' + es, en); log.push({ role: 'tutor', text: es, extra: en }); sayLocal(es); }
+async function startConvo() {
+  note(''); if (!KEY) { $('pSet').classList.add('open'); note('Paste your free Gemini key first.'); return; }
+  if (!(await initAudio())) return;
+  convo = true;
+  if (last) return listen();
+  if (scene !== 'Casual chat') return talk('');
+  topic = OPENERS[Math.floor(Math.random() * OPENERS.length)];
+  last = { reply: '¡Hola!' }; history.push({ role: 'assistant', content: '¡Hola!' });
+  ideas = ['Hola, me llamo… (Hi, my name is…)', 'Estoy bien, gracias. ¿Y tú…? (I\'m good, thanks. And you…?)', 'Hoy yo… (Today I…)']; showIdeas(false);
+  show('¡Hola!', 'Hi!'); log.push({ role: 'tutor', text: '¡Hola!', extra: 'Hi!' });
+  sayLocal('¡Hola!');
+}
+let muted = false;
+function setMute(on) {
+  muted = on; document.body.classList.toggle('muted', on);
+  $('mute').textContent = on ? '🔇' : '🎙'; $('mute').setAttribute('aria-label', on ? 'Unmute microphone' : 'Mute microphone');
+  if (stream) stream.getAudioTracks().forEach((t) => (t.enabled = !on));
+  if (on && capturing) { capturing = false; chunks = []; setCap('', ''); }
+  if (state === 'listening' || state === 'hearing') setState('listening', on ? 'Mic muted. Tap 🔇 to unmute' : undefined);
+}
+function endConvo() { setMute(false); convo = false; capturing = false; stopVoice(); releaseMic(); $('heard').textContent = ''; setState('idle', 'Paused. Tap the screen to keep talking'); showIdeas(true); learnPending(); }
+document.addEventListener('visibilitychange', () => { if (document.hidden && convo) endConvo(); });
+
+// ---------- controls: tap = start / cut in / "I'm done"; hold = pause ----------
+let holdT = null, held = false, paused = false, pausedLabel = '';
+function pause() { if (!ac || !convo || paused) return; paused = true; pausedLabel = $('state').textContent; ac.suspend(); try { speechSynthesis.pause(); } catch {} $('state').textContent = 'Paused. Lift your finger to continue'; }
+function unpause() { if (!paused) return; paused = false; ac.resume(); try { speechSynthesis.resume(); } catch {} $('state').textContent = pausedLabel; }
+let startX = 0, armed = false;
+function eraseUtterance() { capId++; capturing = false; chunks = []; pre = []; setCap('', ''); setDot(null); if (convo) { stopVoice(); listen(); setState('listening', 'Erased. Say it again'); } }
+let wordPlaying = false, popFor = null;
+function hidePop() { $('wpop').classList.remove('open'); popFor = null; }
+function placePop() {
+  if (!popFor) return; const pop = $('wpop'), r = popFor.getBoundingClientRect(), W = Math.min(260, innerWidth - 24);
+  pop.style.width = W + 'px'; pop.style.left = Math.max(12, Math.min(innerWidth - W - 12, r.left + r.width / 2 - W / 2)) + 'px';
+  const below = r.bottom + 8 + pop.offsetHeight < innerHeight - 10;
+  pop.style.top = (below ? r.bottom + 8 : Math.max(10, r.top - 8 - pop.offsetHeight)) + 'px';
+}
+async function playWord(text) {
+  if (!(await initAudio())) return;
+  const item = await tts(text, true).catch(() => null); if (!item) return;
+  wordPlaying = true;
+  try { await new Promise((ok) => playItem(item, ok)); } finally { setTimeout(() => { wordPlaying = false; }, 300); }
+}
+async function openWord(span) {
+  const word = span.textContent.replace(/^[^\p{L}]+|[^\p{L}]+$/gu, ''), pop = $('wpop'), sentence = $('say').textContent;
+  if (!word) return;
+  popFor = span; $('wpW').textContent = word; $('wpEn').textContent = '…'; $('wpNote').textContent = '';
+  pop.classList.add('open'); placePop();
+  $('wpSay').onclick = (e) => { e.stopPropagation(); playWord(word); };
+  const d = await wordInfo(word, sentence).catch(() => ({}));
+  if (popFor !== span) return;
+  $('wpEn').textContent = d.en || '(no meaning found)';
+  $('wpNote').textContent = [d.base && 'from ' + d.base, d.note].filter(Boolean).join(' · ');
+}
+$('say').addEventListener('click', (e) => { const w = e.target.closest('.w'); if (!w) return; e.stopPropagation(); popFor === w ? hidePop() : openWord(w); });
+document.addEventListener('pointerdown', (e) => { if (!e.target.closest('#wpop') && !e.target.closest('.w')) hidePop(); });
+$('tap').addEventListener('pointerdown', (e) => {
+  if (e.target.closest('.w')) return;
+  held = false; armed = false; startX = e.clientX;
+  try { $('tap').setPointerCapture(e.pointerId); } catch {}
+  holdT = setTimeout(() => { held = true; pause(); }, 350);
+});
+$('tap').addEventListener('pointermove', (e) => {
+  if (!paused) return;
+  const need = window.innerWidth * 0.4, f = Math.max(0, Math.min(1, (startX - e.clientX) / need));
+  armed = f >= 1; $('cap').style.opacity = String(1 - f * 0.8);
+  $('state').textContent = armed ? 'Let go to erase what you said' : f > 0.05 ? '← Keep sliding to erase' : 'Paused. Lift your finger to continue';
+});
+['pointerup', 'pointercancel'].forEach((ev) => $('tap').addEventListener(ev, () => { clearTimeout(holdT); $('cap').style.opacity = ''; const erase = armed && paused; armed = false; unpause(); if (erase) eraseUtterance(); }));
+$('tap').oncontextmenu = (e) => e.preventDefault();
+$('tap').onclick = (e) => {
+  if (e && e.target.closest && e.target.closest('.w, #wpop')) return;
+  if (held) { held = false; return; }
+  if (!convo || !stream) return startConvo();
+  if (ac.state !== 'running') ac.resume();
+  if (capturing) return endCapture();
+  if (state === 'speaking' || state === 'thinking') { stopVoice(); return listen(); }
+  setState('listening', 'Go ahead and talk');
+};
+$('end').onclick = endConvo;
+$('mute').onclick = () => setMute(!muted);
+$('bRep').onclick = async () => { if (await initAudio()) replay(); };
+$('bSlow').onclick = async () => { if (last && (await initAudio())) sayLocal(last.reply, true); };
+$('bTest').onclick = async () => { await initAudio(); sayLocal('Hola, ¿me escuchas bien?'); };
+$('bLog').onclick = () => { $('list').innerHTML = ''; for (const m of log) { const d = document.createElement('div'); d.className = 'm' + (m.role === 'me' ? ' me' : ''); d.textContent = m.text; if (m.extra) { const s = document.createElement('small'); s.textContent = m.extra; d.append(s); } $('list').append(d); } $('pLog').classList.add('open'); $('list').scrollTop = 1e9; };
+$('bSet').onclick = () => { $('pSet').classList.add('open'); keyStatus(true); };
+// "What the tutor remembers": every note has its own ✕; "Forget everything" asks first
+function showMemory(p) {
+  const box = $('memList'); box.textContent = '';
+  if (!p || !(p.name || p.facts.length || p.interests.length || p.style.length || p.mistakes.length || p.words.length)) { box.textContent = 'Nothing yet. After you finish a conversation (5 quiet minutes), the tutor writes down what it learned about you.'; return; }
+  const remove = (section, value) => { const q = profile(); if (section === 'name') q.name = ''; else if (section === 'interests') q.interests = q.interests.filter((i) => i.topic !== value); else q[section] = q[section].filter((x) => x !== value); LS.set('sgProfile', q); showMemory(q); };
+  const x = (section, value) => { const b = document.createElement('button'); b.className = 'mx'; b.textContent = '✕'; b.setAttribute('aria-label', 'Delete this'); b.onclick = () => remove(section, value); return b; };
+  const group = (title, rows, chips) => {
+    if (!rows.length) return;
+    const d = document.createElement('div'); d.className = 'm memg'; const h = document.createElement('b'); h.textContent = title; d.append(h);
+    const wrap = document.createElement('div'); if (chips) wrap.className = 'mchips'; d.append(wrap);
+    for (const [label, section, value] of rows) { const r = document.createElement('div'); r.className = chips ? 'mchip' : 'mrow'; const s = document.createElement('span'); s.textContent = label; r.append(s); if (section) r.append(x(section, value)); wrap.append(r); }
+    box.append(d);
+  };
+  group('You', [p.name && ['Name: ' + p.name, 'name', ''], p.level && ['Level: ' + p.level], [`${p.talks} conversation(s) so far`]].filter(Boolean));
+  group('Favorite topics', p.interests.map((i) => [i.topic, 'interests', i.topic]));
+  group('About you', p.facts.map((f) => [f, 'facts', f]));
+  group('How you talk', p.style.map((f) => [f, 'style', f]));
+  group('Mistakes to practice', p.mistakes.map((f) => [f, 'mistakes', f]));
+  group('Spanish words you use', p.words.map((w) => [w, 'words', w]), true);
+}
+$('bMem').onclick = () => { $('pMem').classList.add('open'); showMemory(profile()); };
+const ymd = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+const short = (d) => d.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+function barChart(el, tipEl, items, max) {
+  const W = 320, H = 130, L = 26, B = 22, T = 10, n = items.length, slot = (W - L - 6) / n, bw = Math.max(4, slot * 0.62);
+  const y = (v) => H - B - (v / max) * (H - B - T);
+  let s = `<svg viewBox="0 0 ${W} ${H}" role="img"><line class="base" x1="${L}" x2="${W - 4}" y1="${H - B}" y2="${H - B}"/>`;
+  s += `<text x="${L - 5}" y="${y(max) + 3}" text-anchor="end">${max}</text><text x="${L - 5}" y="${H - B + 3}" text-anchor="end">0</text>`;
+  items.forEach((it, i) => {
+    const x = L + i * slot + (slot - bw) / 2;
+    if (it.value != null && it.value > 0) { const top = y(it.value), h = H - B - top, r = Math.min(4, bw / 2, h); s += `<path class="bar" data-i="${i}" d="M${x},${H - B} V${top + r} Q${x},${top} ${x + r},${top} H${x + bw - r} Q${x + bw},${top} ${x + bw},${top + r} V${H - B} Z"/>`; }
+    if (i === 0 || i === n - 1 || i === Math.floor(n / 2)) s += `<text x="${x + bw / 2}" y="${H - 6}" text-anchor="middle">${esc(it.label)}</text>`;
+    s += `<rect class="hit" data-i="${i}" x="${L + i * slot}" y="0" width="${slot}" height="${H}"><title>${esc(it.tip)}</title></rect>`;
+  });
+  el.innerHTML = s + '</svg>';
+  const pk = (i) => { tipEl.textContent = items[i].tip; el.querySelectorAll('.bar').forEach((b) => b.classList.toggle('dim', b.dataset.i !== String(i))); };
+  el.querySelectorAll('.hit').forEach((h) => { h.onclick = () => pk(+h.dataset.i); h.onmouseenter = () => pk(+h.dataset.i); });
+}
+$('bProg').onclick = () => {
+  $('pProg').classList.add('open');
+  const days = LS.get('sgProgress', { days: {} }).days || {}, now = new Date(); now.setHours(0, 0, 0, 0);
+  const day = (k) => days[k] || { c: 0, t: 0, s: 0, n: 0 };
+  const d14 = [...Array(14)].map((_, i) => { const d = new Date(now); d.setDate(d.getDate() - 13 + i); const x = day(ymd(d)), avg = x.n ? Math.round(x.s / x.n) : null;
+    return { label: short(d), value: avg, tip: avg == null ? `${short(d)}: no practice` : `${short(d)}: average score ${avg} (${x.n} sentence${x.n === 1 ? '' : 's'})` }; });
+  const monday = new Date(now); monday.setDate(monday.getDate() - ((monday.getDay() + 6) % 7));
+  const w8 = [...Array(8)].map((_, i) => { const start = new Date(monday); start.setDate(start.getDate() - 7 * (7 - i)); let c = 0;
+    for (let j = 0; j < 7; j++) { const d = new Date(start); d.setDate(d.getDate() + j); c += day(ymd(d)).c; }
+    return { label: short(start), value: c, tip: `Week of ${short(start)}: ${c} conversation${c === 1 ? '' : 's'}` }; });
+  let s7 = 0, n7 = 0; for (let i = 0; i < 7; i++) { const d = new Date(now); d.setDate(d.getDate() - i); const x = day(ymd(d)); s7 += x.s; n7 += x.n; }
+  $('pgAvg').textContent = n7 ? Math.round(s7 / n7) : '–'; $('pgWeek').textContent = w8[7].value;
+  barChart($('pgScore'), $('pgScoreTip'), d14, 100);
+  barChart($('pgConv'), $('pgConvTip'), w8, Math.max(4, ...w8.map((w) => w.value)));
+  $('pgScoreTip').textContent = 'Tap a bar to see that day.'; $('pgConvTip').textContent = 'Tap a bar to see that week.';
+};
+// Move data: memory + progress as one copyable code (no key)
+$('bLink').onclick = () => { $('lkOut').value = 'SG1:' + btoa(unescape(encodeURIComponent(JSON.stringify({ p: profile(), g: LS.get('sgProgress', { days: {} }) })))); $('lkIn').value = ''; $('lkMsg').textContent = ''; $('pLink').classList.add('open'); };
+$('lkCopy').onclick = async () => { try { await navigator.clipboard.writeText($('lkOut').value); $('lkMsg').textContent = 'Copied. Paste it on the other phone.'; } catch { $('lkOut').select(); $('lkMsg').textContent = 'Select the text above and copy it.'; } };
+$('lkGo').onclick = () => {
+  const v = $('lkIn').value.trim();
+  try { if (!v.startsWith('SG1:')) throw 0; const d = JSON.parse(decodeURIComponent(escape(atob(v.slice(4))))); LS.set('sgProfile', { ...EMPTY(), ...d.p }); if (d.g?.days) LS.set('sgProgress', d.g); $('lkMsg').textContent = 'Done. Your memory and progress are on this phone now.'; }
+  catch { $('lkMsg').textContent = 'That code doesn\'t look right. Copy the whole thing, starting with SG1:'; }
+};
+$('bForget').onclick = () => $('ask').classList.add('open');
+$('askNo').onclick = () => $('ask').classList.remove('open');
+$('askYes').onclick = () => { $('ask').classList.remove('open'); LS.del('sgProfile'); const pend = LS.get('sgPending', {}); delete pend[SID]; LS.set('sgPending', {}); $('bMem').onclick(); };
+document.querySelectorAll('[data-close]').forEach((b) => (b.onclick = () => b.closest('.panel').classList.remove('open')));
+function addChip(name) {
+  const b = document.createElement('button'); b.className = 'chip' + (name === scene ? ' on' : ''); b.textContent = name;
+  b.onclick = async () => { scene = name; history = []; last = null; log = []; lastTarget = ''; setPron(''); SID = rid(); document.querySelectorAll('.chip').forEach((c) => c.classList.toggle('on', c === b)); stopVoice(); convo = false; startConvo(); };
+  $('chips').append(b);
+}
+for (const name of Object.keys(SCENES)) addChip(name);
+for (const i of profile().interests.slice(0, 3)) { const name = i.topic.charAt(0).toUpperCase() + i.topic.slice(1); if (SCENES[name] === undefined) { SCENES[name] = 'TOPIC:' + i.topic; addChip(name); } }
+keyStatus(false);
+
+// ---------- the wave: follows your voice while listening and the tutor's voice while speaking ----------
+const cv = $('wave'), cx = cv.getContext('2d'), tmp = new Uint8Array(512); let amp = 2, t = 0;
+(function frame() {
+  if (popFor) placePop();
+  const w = cv.clientWidth, h = cv.clientHeight, d = window.devicePixelRatio || 1;
+  if (cv.width !== Math.round(w * d)) { cv.width = Math.round(w * d); cv.height = Math.round(h * d); }
+  cx.setTransform(d, 0, 0, d, 0, 0); cx.clearRect(0, 0, w, h);
+  let outLvl = 0;
+  if (state === 'speaking') { if (playing && playing.speech) outLvl = 0.35 + 0.25 * Math.sin(t * 3.1) * Math.sin(t * 1.7); else if (outAn) { outAn.getByteTimeDomainData(tmp); let s = 0; for (const v of tmp) s += (v - 128) ** 2; outLvl = Math.min(1, Math.sqrt(s / tmp.length) / 30); } }
+  const target = paused ? 1.5 : { idle: 1.5, listening: 3 + micLevel * 30, hearing: 6 + micLevel * 40, thinking: 6, speaking: 8 + outLvl * 40 }[state];
+  amp += (target - amp) * 0.15; t += state === 'thinking' ? 0.025 : 0.06;
+  for (let k = 0; k < 5; k++) {
+    cx.beginPath();
+    for (let x = 0; x <= w; x += 3) { const u = (x / w - 0.5) * 2, env = Math.exp(-u * u * 7); const y = h / 2 + Math.sin(x * 0.02 * (1 + k * 0.22) + t * (1 + k * 0.35) + k * 1.3) * amp * env * (1 - k * 0.15); x ? cx.lineTo(x, y) : cx.moveTo(x, y); }
+    cx.strokeStyle = `rgba(43,47,54,${0.8 - k * 0.15})`; cx.lineWidth = k ? 0.8 : 1.6; cx.stroke();
+  }
+  requestAnimationFrame(frame);
+})();
+// Installable app: works offline for the screen itself, and picks up new versions on its own
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+// hooks for the self-test page
+window.__sg = { gcall, models, stt, talk, buildMessages, toGemini, tts, profile, mergeProfile, learnPending, wordInfo, get history() { return history; }, setKey(k) { KEY = k; MODELS = null; } };
+}
+</script>
+</body>
+</html>
