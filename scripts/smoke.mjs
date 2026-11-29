@@ -32,7 +32,7 @@ try {
   // header fits on a small phone: the settings button is still on screen
   const set = await page.locator('#bSet').boundingBox(); ok(set && set.x + set.width <= 375, 'header fits a 375px screen');
   await page.click('#bLes');
-  ok(await page.locator('#lesList .les').count() === 10, 'lessons list shows 10 lessons');
+  ok(await page.locator('#lesList .les').count() === 25, 'lessons list shows 25 lessons');
   await page.locator('#lesList .les').first().click();
   ok(await page.locator('#lesList .lrow').count() >= 6, 'a lesson opens with its phrases');
   ok((await page.locator('#lesHead').textContent()) === 'Saludos y presentaciones', 'lesson title in Spanish');
@@ -44,7 +44,7 @@ try {
   ok(/🔥/.test(await page.locator('#lvl').textContent()) === false, 'no streak badge for a single day');
   await page.click('#bSet'); await page.click('#bProg');
   ok((await page.locator('#pgStreak').textContent()) === '1', 'progress shows a 1-day streak');
-  ok((await page.locator('#pgLes').textContent()) === '1/10', 'progress shows lessons done');
+  ok((await page.locator('#pgLes').textContent()) === '1/25', 'progress shows lessons done');
   await page.locator('#pProg [data-close]').click();
   await page.click('#bUse');
   ok((await page.locator('#usCalls').textContent()) === '0', 'usage panel opens with zero calls');

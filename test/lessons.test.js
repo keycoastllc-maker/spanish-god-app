@@ -3,11 +3,16 @@ const assert = require('node:assert/strict');
 const { LESSONS, byId, lessonScene } = require('../lib/lessons.js');
 
 // Words that are ALWAYS written with an accent (no unaccented twin with another meaning),
-// so seeing them bare in a lesson is a typo. "esta/está", "tu/tú", "si/sí", "el/él", "mi/mí", "papa/papá" (papa = potato) are left out on purpose.
+// so seeing them bare in a lesson is a typo. "esta/está", "tu/tú", "si/sí", "el/él", "mi/mí", "papa/papá" (papa = potato), and verb forms whose
+// unaccented spelling is another tense (llegue, equivoque) or a noun (trago, poncho) are left out on purpose.
 const ALWAYS_ACCENTED = {
   tambien: 'también', adios: 'adiós', aqui: 'aquí', alli: 'allí', despues: 'después', cafe: 'café', telefono: 'teléfono', rapido: 'rápido',
   numero: 'número', musica: 'música', medico: 'médico', dia: 'día', dias: 'días', ingles: 'inglés',
   sabado: 'sábado', miercoles: 'miércoles', facil: 'fácil', dificil: 'difícil', estomago: 'estómago', alergico: 'alérgico', alergica: 'alérgica',
+  automatico: 'automático', deposito: 'depósito', camion: 'camión', modem: 'módem', semaforo: 'semáforo', trafico: 'tráfico', arbitro: 'árbitro',
+  futbol: 'fútbol', quinceanera: 'quinceañera', sueter: 'suéter', maquina: 'máquina', cantaros: 'cántaros', dolares: 'dólares', generico: 'genérico',
+  perdon: 'perdón', perdi: 'perdí', pasenle: 'pásenle', tomese: 'tómese',
+  llevate: 'llévate', prendio: 'prendió', alla: 'allá', mecanico: 'mecánico',
   mas: 'más', manana: 'mañana', senora: 'señora', senor: 'señor', ano: 'año', anos: 'años', espanol: 'español', taqueria: 'taquería', simpatica: 'simpática',
 };
 const INTERROGATIVES = /¿\s*(?:(?:de|a|en|con|para|por|cada|desde|hasta)\s+)?(que|como|donde|cuando|cuanto|cuanta|cuantos|cuantas|cual|cuales|quien|quienes)\b/i;
@@ -15,7 +20,8 @@ const bareWords = (s) => s.toLowerCase().split(/[^a-záéíóúüñ]+/).filter(B
 
 test('lesson list is well formed', () => {
   const ids = new Set();
-  assert.ok(LESSONS.length >= 10);
+  assert.ok(LESSONS.length >= 25);
+  const titles = new Set(LESSONS.map((l) => l.es)); assert.equal(titles.size, LESSONS.length, 'Spanish titles are unique');
   for (const l of LESSONS) {
     assert.match(l.id, /^[a-z0-9-]+$/, 'id');
     assert.ok(!ids.has(l.id), `duplicate id ${l.id}`); ids.add(l.id);
@@ -23,6 +29,7 @@ test('lesson list is well formed', () => {
     assert.match(l.level, /^(Beginner|Intermediate|Advanced)$/);
     assert.ok(l.items.length >= 6 && l.items.length <= 12, `${l.id}: 6-12 phrases`);
     assert.equal(byId(l.id), l);
+    assert.equal(new Set(l.items.map((i) => i.es)).size, l.items.length, `${l.id}: a phrase is repeated`);
     assert.ok(lessonScene(l).includes(l.items[0].es), `${l.id}: practice scene lists the phrases`);
   }
   assert.ok(LESSONS.some((l) => l.free), 'some lessons stay free for the Free plan');

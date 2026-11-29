@@ -12,8 +12,9 @@ and runs entirely on the phone with a free Google Gemini key. No PC needed.
   Settings → "Move my data to another phone" copies memory + progress (not the key).
 - Same teaching rules, Language Transfer method, scenes, warm-up drills, tap-a-word, corrections, scores and progress as the PC version.
 - **Scenes** are set in Mexico: Taquería, Doctor, Job interview, In-laws, Phone call, Directions, Shopping, Travel.
-- **📚 Lessons:** 10 short phrase lessons in everyday Mexican Spanish (greetings, taquería, directions, doctor, job interview,
-  in-laws, phone, market, plans, ser/estar). Each phrase plays at normal speed or slowly, and works without a key or internet
+- **📚 Lessons:** 25 short phrase lessons in everyday Mexican Spanish (greetings, taquería, directions, doctor, job interview,
+  in-laws, phone, market, plans, ser/estar, airport, bank, pharmacy, renting, mechanic, quinceañera, texting, customer
+  service, taxis and buses, gym, school pickup, weather, sports, compliments, apologies). Each phrase plays at normal speed or slowly, and works without a key or internet
   (phone voice). "Practice with the tutor" turns a lesson into a role-play; it counts as done after 5 answers.
 - **Progress:** score per day, conversations per week, day streak, best streak, lessons done.
 - **Usage this month** (Settings): Google's own token counts priced at paid Gemini rates (2027), to check the Pro plan's
