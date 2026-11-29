@@ -173,11 +173,26 @@ body.noCap #say,body.noCap #heard{visibility:hidden} body.noEn #en{display:none}
   <label>Move my data to another phone <button type="button" id="bLink">🔗 Move</button></label>
   <div class="help">Everything runs on Google Gemini's free tier with your key: the tutor, hearing you, and the Sofía/Mateo voices. No PC needed. Nothing is charged unless you add billing to your Google account yourself. If the free daily voice allowance runs out, the phone's own Spanish voice takes over until it resets (midnight Pacific). Sentences it has already said are saved on the phone and replay free. Free-tier data may be used by Google to improve its products.<br><br>If the tutor cuts itself off when its voice comes out of the speaker, turn off "Interrupt it by talking" or use earbuds. Tap = start / cut in / "I'm done". Hold = pause until you let go. Hold and slide left = erase what you just said. ❚❚ Pause = mic off until you tap again.</div>
 </div>
+<script src="lib/core.js"></script>
+<script src="lib/lessons.js"></script>
+<script src="lib/plans.js"></script>
 <script>
 {
 const $ = (id) => document.getElementById(id);
 const LS = { get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }, del(k) { try { localStorage.removeItem(k); } catch {} } };
-const SCENES = { 'Casual chat': '', 'Warm-up': 'WARMUP', 'Order food': 'Ordering food at a restaurant in Mexico City. You are the waiter.', 'Travel': 'Checking into a small hotel in Spain. You are the receptionist.', 'Directions': 'Asking for directions on a street in Madrid. You are a friendly local.', 'Shopping': 'Buying clothes at a market. You are the seller.' };
+// Scenes are set in Mexico, to match the Mexican Spanish the tutor speaks (the old Spain/Madrid scenes pulled it toward Spain's Spanish)
+const SCENES = { 'Casual chat': '', 'Warm-up': 'WARMUP',
+  'Taquería': 'Ordering at a busy taquería in Mexico City. You are the taquero (the person making the tacos).',
+  'Doctor': 'A visit to a doctor\'s office in Mexico. You are the doctor: kind and calm. Speak to the patient as "usted".',
+  'Job interview': 'A job interview at an office in Monterrey. You are the interviewer: professional and friendly. Speak to the learner as "usted".',
+  'In-laws': 'Dinner at your partner\'s parents\' house in Puebla. You are the mother-in-law: warm, curious, a little protective.',
+  'Phone call': 'A phone call to a small business in Mexico. You answer the phone at the front desk with "¿Bueno?" and speak to the caller as "usted".',
+  'Directions': 'Asking for directions on a street in Guadalajara. You are a friendly local.',
+  'Shopping': 'Shopping at a market stall in Oaxaca. You are the seller, happy to bargain a little.',
+  'Travel': 'Checking into a small hotel in Oaxaca. You are the receptionist.' };
+// Lessons practiced with the tutor become a scene "LESSON:<id>"; a drill lesson (ser/estar) runs as a warm-up
+const lessonOf = (v) => (/^LESSON:/.test(v || '') ? SGLessons.byId(String(v).slice(7)) : null);
+const warmScene = (v) => v === 'WARMUP' || lessonOf(v)?.scene === 'WARMUP-LESSON';
 const OFF = [['Hola, ¿cómo estás?', 'Hi, how are you?'], ['¿Dónde está el baño?', 'Where is the bathroom?'], ['Quisiera un café, por favor.', "I'd like a coffee, please."], ['¿Cuánto cuesta?', 'How much is it?'], ['No entiendo. ¿Puede repetir?', "I don't understand. Can you repeat?"], ['La cuenta, por favor.', 'The check, please.']];
 const OPENERS = ['¿Qué tal tu día?', '¿Qué hiciste hoy?', '¿Ya comiste? ¿Qué comiste?', '¿Qué planes tienes para el fin de semana?', '¿Cuál es tu comida favorita?', 'Si pudieras viajar mañana, ¿adónde irías?', '¿Qué música te gusta?', '¿Tomas café o té por la mañana?', '¿Qué tiempo hace donde estás?', '¿Tienes mascotas?', '¿Viste alguna película buena últimamente?', '¿Por qué quieres aprender español?', '¿Qué te gusta hacer para relajarte?', '¿Prefieres la playa o las montañas?', '¿Cómo dormiste anoche?', '¿Qué estás tomando ahora mismo?', '¿Cuál fue la mejor parte de tu semana?', '¿Sabes cocinar? ¿Qué cocinas?', '¿Practicas algún deporte?', 'Cuéntame algo interesante que pasó hoy.'];
 const VOICES = { woman: { gemini: 'Sulafat', name: 'Sofía' }, man: { gemini: 'Puck', name: 'Mateo' } };
@@ -580,7 +595,7 @@ LEVEL: Beginner
 IDEAS: Normalmente cocinamos… (We usually cook…) | Mi plato favorito es… (My favorite dish is…) | Los domingos… (On Sundays…)`;
 function turnMode({ history = [], text = '' }) {
   const t = String(text).trim(); if (!t) return 'es';
-  if (/\b(i don'?t (understand|get it|know what)|what does (that|it) mean|what\?|huh|i'?m (lost|confused)|no entiendo|no comprendo|qu[eé] significa|in english|en ingl[eé]s)\b/i.test(t)) return 'lost';
+  if (SGCore.isLost(t)) return 'lost';
   const recent = history.filter((h) => h.role === 'assistant').slice(-3).map((h) => String(h.content));
   return recent.some((r) => /^\s*(quick )?tip\b/i.test(r) || isEnglish(r.split(/(?<=[.!?])\s/)[0])) ? 'es' : 'tip';
 }
@@ -594,8 +609,8 @@ function buildMessages({ history = [], text = '', scene = '', topic = '', voice,
   const favNote = !favs.length ? '' : stalled
     ? `\n(They have nothing to say right now. Don't ask what they want to do or talk about. Instead ask ONE specific, easy question about ${pickFav()}, building on what you know (${known}), and teach one useful new word for it.)`
     : `\n(Their favorite topics: ${favs.join(', ')}. If the chat stalls, ask something specific about one of these and teach a useful new word for it.)`;
-  const isWarm = scene === 'WARMUP', topicChip = /^TOPIC:/.test(scene) ? String(scene).slice(6, 46) : '';
-  const sceneText = isWarm ? warmupText(prof) : topicChip ? `Casual chat about their favorite topic: ${topicChip}. Ask specific, interesting questions about it, build on what you know about them, and teach useful new words for it.` : scene;
+  const isWarm = warmScene(scene), topicChip = /^TOPIC:/.test(scene) ? String(scene).slice(6, 46) : '', lesson = lessonOf(scene);
+  const sceneText = lesson ? (isWarm ? warmupText(prof) + '\n' : '') + SGLessons.lessonScene(lesson) : isWarm ? warmupText(prof) : topicChip ? `Casual chat about their favorite topic: ${topicChip}. Ask specific, interesting questions about it, build on what you know about them, and teach useful new words for it.` : scene;
   const messages = [{ role: 'system', content: SYSTEM(name) + profileText(prof) + (sceneText ? `\nScene: ${sceneText}` : '') + (topic && !isWarm && !topicChip ? `\nSuggested topic (only if needed): ${String(topic).slice(0, 200)}` : '') }];
   for (const h of history.slice(-40)) if ((h.role === 'user' || h.role === 'assistant') && h.content) messages.push({ role: h.role, content: h.role === 'assistant' ? `REPLY: ${String(h.content).slice(0, 1500)}` : String(h.content).slice(0, 1500) });
   const t = String(text).trim();
@@ -633,7 +648,7 @@ function toGemini(messages) {
 // ---------- long-term memory (kept on this phone) ----------
 const okId = (s) => /^[a-z0-9]{8,40}$/i.test(String(s || ''));
 const EMPTY = () => ({ name: '', facts: [], interests: [], style: [], mistakes: [], words: [], level: '', talks: 0, updated: '' });
-const profile = () => ({ ...EMPTY(), ...LS.get('sgProfile', {}) });
+const profile = () => SGCore.cleanProfile(LS.get('sgProfile', {}));
 function profileText(p) {
   if (!p || !(p.name || p.facts.length || p.interests.length)) return '';
   const L = [];
@@ -768,10 +783,10 @@ function pronCheck(target, said) {
 }
 function heard(text) {
   $('heard').textContent = text;
-  if (scene === 'Warm-up' && lastTarget) setPron(pronCheck(lastTarget, text));
-  const short = words(text).length <= 6;
-  if (short && /(repeat|again|repite|otra vez|say (that|it) again)/i.test(text)) { log.push({ role: 'me', text }); return lastBufs.length ? replay() : listen(); }
-  if (short && /(slower|slowly|despacio|m[aá]s lento)/i.test(text)) { log.push({ role: 'me', text }); return last ? sayLocal(last.reply, true) : listen(); }
+  if (warmScene(SCENES[scene]) && lastTarget) setPron(pronCheck(lastTarget, text));
+  // only when the WHOLE thing they said is the request ("¿puedes repetir?"), not "fui al cine otra vez"
+  if (SGCore.isRepeatRequest(text)) { log.push({ role: 'me', text }); return lastBufs.length ? replay() : listen(); }
+  if (SGCore.isSlowRequest(text)) { log.push({ role: 'me', text }); return last ? sayLocal(last.reply, true) : listen(); }
   talk(text);
 }
 const LABELS = 'SCORE|REPLY|ENGLISH|FIX|LEVEL|IDEAS|TARGET';
@@ -784,7 +799,7 @@ async function talk(text, nudge = false) {
   const c = ctrl = new AbortController(), t0 = token;
   const before = history.slice(); if (text) history.push({ role: 'user', content: text });
   const body = { history: before, text, nudge, sid: SID, scene: SCENES[scene], topic: before.length <= 6 ? topic : '', voice: S.sVoiceType };
-  const spanishOnly = body.scene !== 'WARMUP' && turnMode(body) === 'es' && !!String(text || '').trim();
+  const spanishOnly = !warmScene(body.scene) && turnMode(body) === 'es' && !!String(text || '').trim();
   const openers = before.filter((h) => h.role === 'assistant');
   const noHola = !!String(text || '').trim() && !before.some((h) => h.role === 'user') && openers.length === 1 && /^\s*¡?\s*hola\b/i.test(openers[0].content || '');
   let full = '', voiced = false, spokenText = '', gotScore = false;
@@ -821,7 +836,7 @@ async function talk(text, nudge = false) {
       ideas: pick('IDEAS').split('|').map((s) => s.trim()).filter(Boolean).slice(0, 3).map((s) => { const q = s.match(/^(.*?)\s*\((.*)\)$/); return q && q[1].trim().toLowerCase() === q[2].trim().toLowerCase() ? q[1].trim() : s; }) };
     if (!spokenText) enqueue(tts(reply));
     history.push({ role: 'assistant', content: m.reply }); history = history.slice(-40);
-    last = m; lastTarget = scene === 'Warm-up' ? m.target || '' : '';
+    last = m; lastTarget = warmScene(SCENES[scene]) ? m.target || '' : '';
     show(m.reply, m.english && m.english.trim() !== m.reply.trim() ? m.english : '', m.fix);
     if (m.level) $('lvl').textContent = m.level;
     ideas = m.ideas || []; showIdeas(false);
@@ -978,16 +993,17 @@ $('bProg').onclick = () => {
   $('pgScoreTip').textContent = 'Tap a bar to see that day.'; $('pgConvTip').textContent = 'Tap a bar to see that week.';
 };
 // Move data: memory + progress as one copyable code (no key)
-$('bLink').onclick = () => { $('lkOut').value = 'SG1:' + btoa(unescape(encodeURIComponent(JSON.stringify({ p: profile(), g: LS.get('sgProgress', { days: {} }) })))); $('lkIn').value = ''; $('lkMsg').textContent = ''; $('pLink').classList.add('open'); };
+$('bLink').onclick = () => { $('lkOut').value = SGCore.makeTransfer(profile(), LS.get('sgProgress', { days: {} })); $('lkIn').value = ''; $('lkMsg').textContent = ''; $('pLink').classList.add('open'); };
 $('lkCopy').onclick = async () => { try { await navigator.clipboard.writeText($('lkOut').value); $('lkMsg').textContent = 'Copied. Paste it on the other phone.'; } catch { $('lkOut').select(); $('lkMsg').textContent = 'Select the text above and copy it.'; } };
 $('lkGo').onclick = () => {
   const v = $('lkIn').value.trim();
-  try { if (!v.startsWith('SG1:')) throw 0; const d = JSON.parse(decodeURIComponent(escape(atob(v.slice(4))))); LS.set('sgProfile', { ...EMPTY(), ...d.p }); if (d.g?.days) LS.set('sgProgress', d.g); $('lkMsg').textContent = 'Done. Your memory and progress are on this phone now.'; }
-  catch { $('lkMsg').textContent = 'That code doesn\'t look right. Copy the whole thing, starting with SG1:'; }
+  const d = SGCore.readTransfer(v);
+  if (!d) { $('lkMsg').textContent = 'That code doesn\'t look right. Copy the whole thing, starting with SG1:'; return; }
+  LS.set('sgProfile', d.p); if (d.g) LS.set('sgProgress', d.g); $('lkMsg').textContent = 'Done. Your memory and progress are on this phone now.';
 };
 $('bForget').onclick = () => $('ask').classList.add('open');
 $('askNo').onclick = () => $('ask').classList.remove('open');
-$('askYes').onclick = () => { $('ask').classList.remove('open'); LS.del('sgProfile'); const pend = LS.get('sgPending', {}); delete pend[SID]; LS.set('sgPending', {}); $('bMem').onclick(); };
+$('askYes').onclick = () => { $('ask').classList.remove('open'); LS.del('sgProfile'); LS.del('sgPending'); $('bMem').onclick(); }; // nothing left waiting to be learned either
 document.querySelectorAll('[data-close]').forEach((b) => (b.onclick = () => b.closest('.panel').classList.remove('open')));
 function addChip(name) {
   const b = document.createElement('button'); b.className = 'chip' + (name === scene ? ' on' : ''); b.textContent = name;
