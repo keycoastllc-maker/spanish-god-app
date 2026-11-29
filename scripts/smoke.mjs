@@ -20,7 +20,7 @@ const server = createServer(async (req, res) => {
 }).listen(0);
 const url = `http://127.0.0.1:${server.address().port}/`;
 const errors = [], ok = (c, m) => { if (!c) throw new Error('✗ ' + m); console.log('✓ ' + m); };
-const browser = await chromium.launch({ executablePath: process.env.CHROME || '/usr/bin/google-chrome', args: ['--no-sandbox'] });
+const browser = await chromium.launch({ executablePath: process.env.CHROME || '/usr/bin/google-chrome', args: ['--no-sandbox', '--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream', '--autoplay-policy=no-user-gesture-required'] });
 try {
   const page = await browser.newPage({ viewport: { width: 375, height: 740 } });
   page.on('pageerror', (e) => errors.push(e.message));
@@ -62,4 +62,31 @@ try {
   await page.click('#bMem');
   ok(/Begoña/.test(await page.locator('#memList').textContent()), 'memory screen still works after import');
   ok(errors.length === 0, 'no page errors' + (errors.length ? ': ' + errors.join(' | ') : ''));
+
+  // With a (fake) key: practice a lesson with the tutor. Gemini is mocked; nothing leaves the machine.
+  const ctx = await browser.newContext({ viewport: { width: 375, height: 740 }, permissions: ['microphone'] });
+  const p2 = await ctx.newPage(); const errs2 = [];
+  p2.on('pageerror', (e) => errs2.push(e.message));
+  let tutorPrompt = '';
+  await p2.route(/generativelanguage\.googleapis\.com/, async (r) => {
+    const u = r.request().url();
+    if (/\/models\?/.test(u)) return r.fulfill({ json: { models: [{ name: 'models/gemini-test-flash', supportedGenerationMethods: ['generateContent'] }] } });
+    if (/streamGenerateContent/.test(u)) {
+      tutorPrompt = r.request().postData() || '';
+      const chunk = (text, usage) => 'data: ' + JSON.stringify({ candidates: [{ content: { parts: [{ text }] } }], ...(usage ? { usageMetadata: usage } : {}) }) + '\n\n';
+      return r.fulfill({ contentType: 'text/event-stream', body: chunk('SCORE: none\nREPLY: ¡Buenas tardes! ¿Qué le sirvo?\n') + chunk('ENGLISH: Good afternoon! What can I get you?\nFIX: none\nLEVEL: Beginner\nIDEAS: Me da… (Can I have…) | ¿Qué me recomienda? (What do you recommend?) | Quiero… (I want…)\n', { promptTokenCount: 4000, candidatesTokenCount: 80 }) });
+    }
+    return r.fulfill({ json: { candidates: [{ content: { parts: [{ text: '{}' }] } }], usageMetadata: { promptTokenCount: 30, candidatesTokenCount: 0 } } }); // TTS: no audio -> phone voice
+  });
+  await p2.addInitScript(() => { localStorage.setItem('sgKey', JSON.stringify('test-key-not-real-0000000000')); });
+  await p2.goto(url);
+  await p2.click('#bLes'); await p2.locator('#lesList .les').nth(1).click();
+  await p2.getByText('🗣 Practice with the tutor').click();
+  await p2.waitForFunction(() => /Buenas tardes/.test(document.getElementById('say').textContent), null, { timeout: 10000 });
+  ok(true, 'tutor answers in the lesson scene');
+  ok(/taquería/.test(tutorPrompt) && /Me da tres tacos al pastor/.test(tutorPrompt), 'tutor prompt carries the lesson phrases');
+  ok(await p2.locator('#chips').getByText('📚 At the taquería').count() === 1, 'lesson chip added once');
+  const meterCalls = await p2.evaluate(() => { const m = JSON.parse(localStorage.getItem('sgMeter') || 'null'); return m ? Object.values(m.months)[0].calls : 0; });
+  ok(meterCalls >= 1, `usage meter recorded ${meterCalls} call(s)`);
+  ok(errs2.length === 0, 'no page errors with the tutor' + (errs2.length ? ': ' + errs2.join(' | ') : ''));
 } finally { await browser.close(); server.close(); }
