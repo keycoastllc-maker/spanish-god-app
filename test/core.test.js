@@ -69,3 +69,55 @@ test('transfer code round-trips and is sanitized', () => {
   // Accents and ñ survive the trip
   assert.equal(C.readTransfer(C.makeTransfer({ name: 'Begoña Muñoz' }, null)).p.name, 'Begoña Muñoz');
 });
+
+test('review queue: add, due, grade, spacing', () => {
+  const T = '2026-11-29';
+  let p = { days: {} };
+  p = C.reviewAdd(p, { es: 'Ayer jugué fútbol.', hint: 'past tense: jugar → jugué', src: 'fix' }, T);
+  p = C.reviewAdd(p, { es: 'Me da tres tacos, por favor.', en: 'Three tacos, please.' }, T);
+  assert.equal(C.reviewDue(p, T).length, 2);
+  const k = C.reviewKey('Ayer jugué fútbol.');
+  p = C.reviewGrade(p, k, true, T);
+  assert.equal(p.review[k].box, 1);
+  assert.equal(p.review[k].due, '2026-12-01', 'box 1 waits 2 days');
+  assert.equal(C.reviewDue(p, T).length, 1);
+  assert.equal(C.reviewDue(p, '2026-12-01').length, 2);
+  p = C.reviewGrade(p, k, false, '2026-12-01');
+  assert.equal(p.review[k].box, 0);
+  assert.equal(p.review[k].due, '2026-12-02', 'a miss comes back tomorrow');
+  assert.equal(p.review[k].miss, 2);
+  assert.equal(p.days[T].r, 1, 'reviewing counts as practice');
+  assert.equal(C.streaks(p.days, T).current, 1);
+  // missing the same phrase again (different punctuation) resets it instead of duplicating
+  p = C.reviewGrade(p, k, true, '2026-12-02'); p = C.reviewGrade(p, k, true, '2026-12-04');
+  p = C.reviewAdd(p, { es: '¡Ayer jugué fútbol!' }, '2026-12-05');
+  assert.equal(Object.keys(p.review).length, 2);
+  assert.equal(p.review[k].box, 0);
+  // the top box stays at 30 days
+  for (let i = 0; i < 10; i++) p = C.reviewGrade(p, k, true, T);
+  assert.equal(p.review[k].box, C.INTERVALS.length - 1);
+  assert.equal(p.review[k].due, C.addDays(T, 30));
+  // ignores empty or huge text
+  assert.equal(Object.keys(C.reviewAdd({}, { es: '' }, T).review).length, 0);
+  assert.equal(Object.keys(C.reviewAdd({}, { es: 'a '.repeat(40) }, T).review).length, 0);
+});
+
+test('review queue: capped at 150, keeps the hardest', () => {
+  let p = {};
+  for (let i = 0; i < 160; i++) { p = C.reviewAdd(p, { es: `Frase número ${i}.` }, '2026-11-01'); if (i < 20) p.review[C.reviewKey(`Frase número ${i}.`)].box = 5; }
+  assert.equal(Object.keys(p.review).length, 150);
+  assert.ok(!p.review[C.reviewKey('Frase número 0.')], 'a well-known phrase was dropped first');
+  assert.ok(p.review[C.reviewKey('Frase número 159.')], 'the newest miss is kept');
+});
+
+test('review queue travels in the transfer code and is cleaned', () => {
+  let g = { days: {} };
+  g = C.reviewAdd(g, { es: 'Perdón por llegar tarde.', en: 'Sorry for being late.' }, '2026-11-29');
+  g.review.junk = { es: 42 };
+  g.review.bad = { es: 'Hola.', box: 99, due: 'tomorrow' };
+  const back = C.readTransfer(C.makeTransfer({}, g)).g;
+  assert.equal(back.review[C.reviewKey('Perdón por llegar tarde.')].en, 'Sorry for being late.');
+  assert.equal(Object.keys(back.review).length, 2);
+  assert.equal(back.review.hola.box, 5);
+  assert.equal(back.review.hola.due, '2000-01-01', 'a bad date makes it due now');
+});

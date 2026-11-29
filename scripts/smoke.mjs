@@ -38,7 +38,23 @@ try {
   ok((await page.locator('#lesHead').textContent()) === 'Saludos y presentaciones', 'lesson title in Spanish');
   await page.getByText('✓ I finished this lesson').click();
   ok((await page.getByText('✓ Saved to your progress').count()) === 1, 'finishing a lesson saves it');
-  await page.getByText('‹ All lessons').click();
+  ok(await page.locator('#bRev').isHidden(), 'no review chip while nothing is due');
+  await page.getByText('🔁 Add these to my review').click();
+  ok(/Review \(9 due\)/.test(await page.locator('#bRev').textContent()), 'review chip shows 9 due');
+  await page.locator('#pLes [data-close]').click();
+  await page.click('#bRev');
+  ok(/How do you say/.test(await page.locator('#revBox').textContent()), 'review card asks in English');
+  await page.getByText('Show the Spanish').click();
+  await page.getByText('✗ I missed it').click();
+  for (let i = 0; i < 8; i++) { await page.getByText('Show the Spanish').click(); await page.getByText('✓ I got it').click(); }
+  ok(/1 left/.test(await page.locator('#revBox').textContent()), 'a missed phrase comes back once at the end');
+  await page.getByText('Show the Spanish').click(); await page.getByText('✓ I got it').click();
+  ok(/All done for today/.test(await page.locator('#revBox').textContent()), 'review session finishes');
+  ok(await page.locator('#bRev').isHidden(), 'review chip hides when nothing is due');
+  const missedDue = await page.evaluate(() => Object.values(JSON.parse(localStorage.getItem('sgProgress')).review).filter((r) => r.box === 0).length);
+  ok(missedDue === 1, 'the missed phrase is scheduled again (box 0)');
+  await page.locator('#pRev [data-close]').click();
+  await page.click('#bLes');
   ok((await page.locator('#lesList .done').count()) === 1, 'the list marks it done');
   await page.locator('#pLes [data-close]').click();
   ok(/🔥/.test(await page.locator('#lvl').textContent()) === false, 'no streak badge for a single day');

@@ -109,7 +109,10 @@ body.noCap #say,body.noCap #heard{visibility:hidden} body.noEn #en{display:none}
 #keyState{font-size:13px;color:var(--soft);margin-left:6px}
 header h1{min-width:0;white-space:nowrap}
 .chip.lesbtn{background:var(--ink);border-color:var(--ink);color:#fff}
-#pLes,#pUse{z-index:6;background:rgb(247,248,250)}
+#pLes,#pUse,#pRev{z-index:6;background:rgb(247,248,250)}
+.rcard{background:#fff;border:1px solid var(--line);border-radius:18px;padding:18px 16px;text-align:center;margin:4px 0 12px}
+.rcard .q{font-size:1.1rem} .rcard .hint{font-size:.82rem;color:var(--soft);margin-top:8px} .rcard .a{font-size:1.35rem;font-weight:600;margin-top:14px}
+.rcard .cnt{font-size:.76rem;color:var(--soft);margin-bottom:10px}
 .les{display:block;width:100%;text-align:left;background:#fff;border:1px solid var(--line);border-radius:14px;padding:11px 13px;margin:0 0 8px;color:var(--ink);font:inherit}
 .les b{display:block;font-size:16px} .les small{display:block;font-size:13px;color:var(--soft)} .les .done{color:#15803d}
 .les.locked{opacity:.55}
@@ -134,7 +137,7 @@ header h1{min-width:0;white-space:nowrap}
 </svg>
 <main>
   <header><h1>SPANISHGOD<span id="dot" title="checking Gemini key"></span></h1><span id="lvl" title="Your level, as the tutor judges it, and your day streak"></span><button class="icon" id="bLog" aria-label="Transcript">☰</button><button class="icon" id="bSet" aria-label="Settings">⚙</button></header>
-  <div class="chips" id="chips"><button type="button" class="chip lesbtn" id="bLes">📚 Lessons</button></div>
+  <div class="chips" id="chips"><button type="button" class="chip lesbtn" id="bLes">📚 Lessons</button><button type="button" class="chip lesbtn" id="bRev" hidden>🔁 Review</button></div>
   <div id="tap" role="button" aria-label="Tap to talk">
     <section id="center"><div id="say">Hola 👋</div><div id="en">Tap anywhere here to start. Talk in Spanish, English or both.</div><div id="fix"></div><div id="pron"></div><div id="heard"></div><div id="ideas"></div></section>
     <canvas id="wave"></canvas>
@@ -155,6 +158,8 @@ header h1{min-width:0;white-space:nowrap}
   <h3>Conversations per week <small>last 8 weeks</small></h3><div class="chart" id="pgConv"></div><div class="ctip" id="pgConvTip">Tap a bar to see that week.</div>
   <p class="help">Score is how correct your Spanish was (the dot after each sentence), averaged per day. Days with no practice are left blank.</p></div>
 <div class="panel" id="pLes"><h2><span id="lesHead">Lessons</span> <button class="icon" data-close>✕</button></h2><div class="list" id="lesList"></div></div>
+<div class="panel" id="pRev" role="dialog" aria-label="Review"><h2>Review <button class="icon" data-close>✕</button></h2><div id="revBox"></div>
+  <p class="help">Phrases you missed come back here: from the tutor's corrections, warm-up drills, and lessons you add. Each "I got it" brings a phrase back later (1, 2, 4, 7, 15, then 30 days); a miss brings it back tomorrow.</p></div>
 <div class="panel" id="pUse"><h2>Usage this month <button class="icon" data-close>✕</button></h2>
   <div class="tiles"><div class="tile"><b id="usMin">–</b><small>Talking minutes (you + tutor)</small></div><div class="tile"><b id="usCalls">–</b><small>Gemini calls</small></div></div>
   <div class="tiles"><div class="tile"><b id="usUsd">–</b><small>What it would cost on paid Gemini</small></div><div class="tile"><b id="usPer">–</b><small>Per minute (plan assumes 3.5¢)</small></div></div>
@@ -725,6 +730,42 @@ function badge() {
 function markLesson(id, score = null) {
   LS.set('sgProgress', SGCore.addLesson(LS.get('sgProgress', { days: {} }), id, today(), score)); badge();
 }
+// ---------- review queue (spaced repetition, stored in sgProgress.review) ----------
+function addReview(item) { LS.set('sgProgress', SGCore.reviewAdd(LS.get('sgProgress', { days: {} }), item, today())); reviewChip(); }
+function reviewChip() {
+  const n = SGCore.reviewDue(LS.get('sgProgress', { days: {} }), today()).length, b = $('bRev');
+  b.hidden = !n; b.textContent = `🔁 Review (${n} due)`; b.setAttribute('aria-label', `Review: ${n} phrase${n === 1 ? '' : 's'} due`);
+}
+let revQueue = [], revRetry = new Set();
+function reviewStart() { revQueue = SGCore.reviewDue(LS.get('sgProgress', { days: {} }), today()).slice(0, 20); revRetry = new Set(); reviewCard(); $('pRev').classList.add('open'); }
+function reviewCard(shown = false) {
+  const box = $('revBox'); box.textContent = '';
+  const r = revQueue[0], card = document.createElement('div'); card.className = 'rcard'; box.append(card);
+  const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; e.textContent = text; return e; };
+  if (!r) { card.append(el('div', 'q', '✓ All done for today'), el('div', 'hint', 'New phrases show up here when you miss something.')); reviewChip(); return; }
+  card.append(el('div', 'cnt', `${revQueue.length} left`));
+  card.append(el('div', 'q', r.en ? `How do you say: "${r.en}"?` : r.src === 'fix' ? 'Say it the right way:' : 'Listen, then say it out loud:'));
+  if (r.hint) card.append(el('div', 'hint', r.hint));
+  const btns = document.createElement('div'); btns.className = 'lbtns';
+  const btn = (text, fn, main) => { const b = el('button', main ? 'main' : '', text); b.type = 'button'; b.onclick = fn; btns.append(b); return b; };
+  if (!shown) {
+    if (!r.en && r.src !== 'fix') btn('🔊 Hear it', () => playLine(r.es, false));
+    btn('Show the Spanish', () => reviewCard(true), true).focus();
+  } else {
+    const a = el('div', 'a', r.es); a.lang = 'es'; card.append(a);
+    btn('🔊 Hear it', () => playLine(r.es, false)); btn('🐢 Slowly', () => playLine(r.es, true));
+    const grade = (ok) => {
+      // a miss is shown once more at the end of this session, but only the first answer moves it between boxes
+      if (!revRetry.has(r.key)) LS.set('sgProgress', SGCore.reviewGrade(LS.get('sgProgress', { days: {} }), r.key, ok, today()));
+      revQueue.shift(); if (!ok && !revRetry.has(r.key)) { revRetry.add(r.key); revQueue.push(r); }
+      badge(); reviewCard();
+    };
+    const g2 = document.createElement('div'); g2.className = 'lbtns';
+    for (const [t, ok] of [['✗ I missed it', false], ['✓ I got it', true]]) { const b = el('button', ok ? 'main' : '', t); b.type = 'button'; b.onclick = () => grade(ok); g2.append(b); }
+    box.append(btns, g2); return;
+  }
+  box.append(btns);
+}
 let lessonRun = { sid: '', n: 0, s: 0, k: 0, saved: false };
 function lessonTurn(id, score) {
   if (lessonRun.sid !== SID) lessonRun = { sid: SID, n: 0, s: 0, k: 0, saved: false };
@@ -827,9 +868,10 @@ function pronCheck(target, said) {
   const marks = parts.map((w) => { const k = words(w).join(' '), i = pool.indexOf(k); if (i >= 0) { pool.splice(i, 1); ok++; return `<span class="pok">${esc(w)}</span>`; } return `<span class="pno">${esc(w)}</span>`; });
   return `<small>${ok === parts.length ? '🎯 Every word came through clearly' : `🎯 ${ok} of ${parts.length} words came through. Practice the red ones`}</small>${marks.join(' ')}`;
 }
+const pronMissed = (target, said) => { const pool = words(said); return words(target).filter((w) => { const i = pool.indexOf(w); if (i >= 0) { pool.splice(i, 1); return false; } return true; }).length; };
 function heard(text) {
   $('heard').textContent = text;
-  if (warmScene(SCENES[scene]) && lastTarget) setPron(pronCheck(lastTarget, text));
+  if (warmScene(SCENES[scene]) && lastTarget) { setPron(pronCheck(lastTarget, text)); if (pronMissed(lastTarget, text)) addReview({ es: lastTarget, hint: 'From a warm-up drill', src: 'warm-up' }); }
   // only when the WHOLE thing they said is the request ("¿puedes repetir?"), not "fui al cine otra vez"
   if (SGCore.isRepeatRequest(text)) { log.push({ role: 'me', text }); return lastBufs.length ? replay() : listen(); }
   if (SGCore.isSlowRequest(text)) { log.push({ role: 'me', text }); return last ? sayLocal(last.reply, true) : listen(); }
@@ -890,6 +932,7 @@ async function talk(text, nudge = false) {
     if (text && !capturing && !gotScore) setDot(score);
     log.push({ role: 'tutor', text: m.reply, extra: [m.english, m.fix && '✏️ ' + m.fix.better].filter(Boolean).join(' · ') });
     recordTurn(text, m.reply); recordProgress(text, score);
+    if (m.fix && looksSpanish(text) && m.fix.better.length <= 160) addReview({ es: m.fix.better, hint: `You said: "${String(text).slice(0, 70)}"${m.fix.why ? '. ' + m.fix.why : ''}`, src: 'fix' });
     const les = lessonOf(body.scene); if (les && String(text || '').trim()) lessonTurn(les.id, score);
   } catch (e) {
     if (e.name === 'AbortError') { if (spokenText) history.push({ role: 'assistant', content: spokenText }); return; }
@@ -1091,10 +1134,13 @@ function lessonOpen(l) {
   };
   const fin = document.createElement('button'); fin.type = 'button'; fin.textContent = '✓ I finished this lesson';
   fin.onclick = () => { markLesson(l.id); fin.textContent = '✓ Saved to your progress'; fin.disabled = true; };
-  btns.append(prac, fin); box.append(btns);
+  const rev = document.createElement('button'); rev.type = 'button'; rev.textContent = '🔁 Add these to my review';
+  rev.onclick = () => { for (const it of l.items) addReview({ es: it.es, en: it.en, hint: it.note || '', src: 'lesson' }); rev.textContent = `🔁 Added ${l.items.length} phrases`; rev.disabled = true; };
+  btns.append(prac, fin, rev); box.append(btns);
 }
 $('bLes').onclick = () => { lessonList(); $('pLes').classList.add('open'); };
 $('bLes2').onclick = () => $('bLes').onclick();
+$('bRev').onclick = reviewStart;
 // ---------- usage this month (what your free-tier use would cost on paid Gemini) ----------
 $('bUse').onclick = () => {
   const u = SGPlans.summary(LS.get('sgMeter', null)), money = (v) => (v < 0.995 ? (v * 100).toFixed(v < 0.1 ? 2 : 1) + '¢' : '$' + v.toFixed(2));
@@ -1133,7 +1179,7 @@ function addChip(name) {
 }
 for (const name of Object.keys(SCENES)) addChip(name);
 for (const i of profile().interests.slice(0, 3)) { const name = i.topic.charAt(0).toUpperCase() + i.topic.slice(1); if (SCENES[name] === undefined) { SCENES[name] = 'TOPIC:' + i.topic; addChip(name); } }
-keyStatus(false); badge();
+keyStatus(false); badge(); reviewChip();
 
 // ---------- the wave: follows your voice while listening and the tutor's voice while speaking ----------
 const cv = $('wave'), cx = cv.getContext('2d'), tmp = new Uint8Array(512); let amp = 2, t = 0;
