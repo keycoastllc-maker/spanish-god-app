@@ -77,6 +77,21 @@ try {
   await page.locator('#pLink [data-close]').click();
   await page.click('#bMem');
   ok(/Begoña/.test(await page.locator('#memList').textContent()), 'memory screen still works after import');
+  // accessibility: tap targets, Escape closes, focus returns, close buttons are named, text size, reduced motion
+  for (const sel of ['#bSet', '#bLog', '#bLes', '#bRep', '#bSlow']) { const b = await page.locator(sel).boundingBox(); ok(b.height >= 44 && b.width >= 44, `${sel} is at least 44px`); }
+  ok(await page.locator('#pLes [data-close]').getAttribute('aria-label') === 'Close', 'close buttons are labeled');
+  ok(await page.locator('#pLes').getAttribute('role') === 'dialog', 'panels are dialogs');
+  await page.keyboard.press('Escape'); await page.keyboard.press('Escape');
+  ok(await page.locator('.panel.open').count() === 0, 'Escape closes stacked panels, top first');
+  await page.click('#bLog'); ok(await page.evaluate(() => document.activeElement.closest('#pLog') !== null), 'focus moves into an opened panel');
+  await page.keyboard.press('Escape'); ok(!(await page.locator('#pLog').evaluate((e) => e.classList.contains('open'))), 'Escape closes it');
+  ok(await page.evaluate(() => document.activeElement.id) === 'bLog', 'focus returns to the button that opened it');
+  await page.click('#bSet'); await page.selectOption('#sText', 'xl'); await page.keyboard.press('Escape');
+  ok(await page.evaluate(() => getComputedStyle(document.documentElement).fontSize) === '23px', 'Extra large text size applies');
+  const set2 = await page.locator('#bSet').boundingBox(); ok(set2.x + set2.width <= 375, 'header still fits with extra large text');
+  await page.screenshot({ path: process.env.SHOT || '/tmp/sg-xl.png' });
+  await page.click('#bSet'); await page.selectOption('#sText', 'n'); await page.keyboard.press('Escape');
+  await page.emulateMedia({ reducedMotion: 'reduce' }); await page.waitForTimeout(300);
   ok(errors.length === 0, 'no page errors' + (errors.length ? ': ' + errors.join(' | ') : ''));
 
   // With a (fake) key: practice a lesson with the tutor. Gemini is mocked; nothing leaves the machine.

@@ -13,116 +13,125 @@
 <link rel="icon" href="icon-192.png">
 <title>Spanish God</title>
 <style>
-:root{--ink:#2b2f36;--soft:#9aa1aa;--line:#e3e6ea;--warn:#b45309}
+:root{--ink:#2b2f36;--soft:#6b7280;--line:#e3e6ea;--warn:#b45309}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%;overflow:hidden;background:linear-gradient(#f7f8fa,#eceff2);color:var(--ink);font:17px/1.45 -apple-system,"SF Pro Display","Helvetica Neue",system-ui,sans-serif}
+html,body{margin:0;height:100%;overflow:hidden;background:linear-gradient(#f7f8fa,#eceff2);color:var(--ink);font:1rem/1.45 -apple-system,"SF Pro Display","Helvetica Neue",system-ui,sans-serif}
 .mtn{position:fixed;left:0;right:0;bottom:0;width:100%;height:38vh;z-index:0;pointer-events:none}
 main{position:relative;z-index:1;display:flex;flex-direction:column;height:100dvh;max-width:480px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 10px) 16px calc(env(safe-area-inset-bottom) + 14px)}
 header{display:flex;align-items:center;gap:10px}
-header h1{flex:1;margin:0;font-size:15px;font-weight:500;letter-spacing:.08em;color:var(--soft)}
+header h1{flex:1;margin:0;font-size:0.882rem;font-weight:500;letter-spacing:.08em;color:var(--soft)}
 #dot{width:8px;height:8px;border-radius:50%;background:#cbd5e1;display:inline-block;margin-left:6px;vertical-align:middle}
 #dot.on{background:#22c55e}
-#lvl{font-size:12px;color:var(--soft);border:1px solid var(--line);border-radius:999px;padding:3px 9px} #lvl:empty{display:none}
-.icon{width:40px;height:40px;border-radius:50%;border:0;background:rgba(255,255,255,.7);color:var(--ink);font-size:18px;box-shadow:0 1px 4px rgba(0,0,0,.08)}
+#lvl{font-size:0.706rem;color:var(--soft);border:1px solid var(--line);border-radius:999px;padding:3px 9px} #lvl:empty{display:none}
+.icon{width:44px;height:44px;flex:none;border-radius:50%;border:0;background:rgba(255,255,255,.7);color:var(--ink);font-size:1.059rem;box-shadow:0 1px 4px rgba(0,0,0,.08)}
 .chips{display:flex;gap:8px;overflow-x:auto;padding:12px 0 4px;scrollbar-width:none}
 .chips::-webkit-scrollbar{display:none}
-.chip{flex:none;border:1px solid var(--line);background:rgba(255,255,255,.75);color:var(--ink);border-radius:999px;padding:7px 13px;font-size:14px}
+.chip{flex:none;border:1px solid var(--line);background:rgba(255,255,255,.75);color:var(--ink);border-radius:999px;padding:7px 13px;font-size:0.824rem}
 .chip.on{border-color:var(--ink);font-weight:600}
 #tap{flex:1;display:flex;flex-direction:column;min-height:0;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 #center{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:flex-start;align-items:center;text-align:center;gap:10px;padding:8px 6px;overflow-y:auto}
 /* spacers keep short replies centered, but a long reply starts at the top and scrolls instead of being cut in half */
 #center::before,#center::after{content:'';flex:1 1 0;margin:-5px 0}
-#say{font-size:23px;line-height:1.35;max-width:24em} #say.l{font-size:20px} #say.xl{font-size:18px}
-#en{font-size:15px;color:var(--soft)}
-#fix{font-size:14px;background:rgba(255,247,214,.9);border-radius:12px;padding:7px 12px;max-width:26em}
+#say{font-size:1.353rem;line-height:1.35;max-width:24em} #say.l{font-size:1.176rem} #say.xl{font-size:1.059rem}
+#en{font-size:0.882rem;color:var(--soft)}
+#fix{font-size:0.824rem;background:rgba(255,247,214,.9);border-radius:12px;padding:7px 12px;max-width:26em}
 #fix:empty,#en:empty{display:none}
-#pron{font-size:16px;background:rgba(255,255,255,.85);border:1px solid var(--line);border-radius:12px;padding:7px 12px;max-width:26em} #pron:empty{display:none}
-#pron small{display:block;font-size:12px;color:var(--soft);margin-bottom:2px}
+#pron{font-size:0.941rem;background:rgba(255,255,255,.85);border:1px solid var(--line);border-radius:12px;padding:7px 12px;max-width:26em} #pron:empty{display:none}
+#pron small{display:block;font-size:0.706rem;color:var(--soft);margin-bottom:2px}
 .pok{color:#15803d} .pno{color:#dc2626;text-decoration:underline;text-decoration-style:wavy}
 #heard{display:none}
 #cap{text-align:center;min-height:2.6em;margin:-4px 8px 4px;line-height:1.3}
-#capEs{font-size:15px;color:var(--ink)} #capEn{font-size:13px;color:var(--soft)}
+#capEs{font-size:0.882rem;color:var(--ink)} #capEn{font-size:0.765rem;color:var(--soft)}
 #cap{position:relative;padding:0 18px}
 .sdot{position:absolute;right:-6px;top:calc(.65em - 6px);box-sizing:border-box;width:12px;height:12px;border-radius:50%;
   border:2px solid #c9ced6;background:#fff;background-clip:padding-box;box-shadow:0 1px 2px rgba(0,0,0,.12)}
-#cap .me{font-size:11px;letter-spacing:.06em;color:var(--soft);margin-right:6px}
+#cap .me{font-size:0.647rem;letter-spacing:.06em;color:var(--soft);margin-right:6px}
 body.liveEs #capEn,body.liveOff #cap{display:none}
 #ideas{display:flex;flex-direction:column;align-items:center;gap:6px;max-width:28em}
 #ideas:empty{display:none}
-#ideas span{font-size:14px;background:rgba(255,255,255,.85);border:1px dashed #c3c9d1;border-radius:12px;padding:5px 10px;color:var(--ink)}
-#ideas small{display:block;font-size:12px;color:#a3aab3;margin-top:1px}
+#ideas span{font-size:0.824rem;background:rgba(255,255,255,.85);border:1px dashed #c3c9d1;border-radius:12px;padding:5px 10px;color:var(--ink)}
+#ideas small{display:block;font-size:0.706rem;color:#6b7280;margin-top:1px}
 #mute{display:none;padding:8px 11px !important} body.live #mute{display:inline-block}
 body.muted #mute{background:#2b2f36 !important;color:#fff !important;border-color:#2b2f36 !important}
 #end{display:none} body.live #end{display:inline-block}
 body.noCap #say,body.noCap #heard{visibility:hidden} body.noEn #en{display:none} body.noFix #fix{display:none}
 #wave{width:calc(100% + 32px);margin:0 -16px;height:110px;display:block}
-#state{text-align:center;font-size:14px;color:var(--soft);min-height:20px;margin:2px 0 10px}
+#state{text-align:center;font-size:0.824rem;color:var(--soft);min-height:20px;margin:2px 0 10px}
 .mini{display:flex;justify-content:center;gap:8px}
-.mini button{border:1px solid var(--line);background:rgba(255,255,255,.8);color:var(--ink);border-radius:999px;padding:8px 14px;font-size:14px}
-#note{font-size:13px;color:var(--warn);text-align:center;margin-top:8px}
+.mini button{border:1px solid var(--line);background:rgba(255,255,255,.8);color:var(--ink);border-radius:999px;padding:8px 14px;font-size:0.824rem}
+#note{font-size:0.765rem;color:var(--warn);text-align:center;margin-top:8px}
 #note:empty{display:none}
 .panel{position:fixed;inset:0;z-index:5;background:rgba(247,248,250,.97);display:none;flex-direction:column;padding:calc(env(safe-area-inset-top) + 14px) 18px calc(env(safe-area-inset-bottom) + 24px);max-width:480px;margin:0 auto;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
 .panel > *{flex-shrink:0} .panel .list{flex-shrink:1}
 #pLink .tile{flex:none}
 #pMem,#pProg,#pLink{z-index:6;background:rgb(247,248,250)}
 .tiles{display:flex;gap:10px;margin:4px 0 6px} .tile{flex:1;background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px}
-.tile b{display:block;font-size:30px;font-weight:600;line-height:1.1} .tile small{color:var(--soft);font-size:12px}
-#pProg h3{font-size:14px;margin:18px 0 6px} #pProg h3 small{font-weight:400;color:var(--soft);margin-left:6px}
+.tile b{display:block;font-size:1.765rem;font-weight:600;line-height:1.1} .tile small{color:var(--soft);font-size:0.706rem}
+#pProg h3{font-size:0.824rem;margin:18px 0 6px} #pProg h3 small{font-weight:400;color:var(--soft);margin-left:6px}
 .chart svg{display:block;width:100%;height:auto;background:#fff;border:1px solid var(--line);border-radius:14px}
 .chart .bar{fill:#2563eb} .chart .bar.dim{fill:#93b4f5} .chart .hit{fill:transparent;cursor:pointer}
-.chart text{font-size:10px;fill:#9aa1aa} .chart .base{stroke:#e3e6ea;stroke-width:1}
-.ctip{font-size:13px;color:var(--ink);min-height:18px;margin-top:6px}
+.chart text{font-size:10px;fill:#6b7280} .chart .base{stroke:#e3e6ea;stroke-width:1}
+.ctip{font-size:0.765rem;color:var(--ink);min-height:18px;margin-top:6px}
 #pMem .list{flex:none;overflow:visible} /* the whole screen scrolls, not a box inside it */
 .memg{max-width:100%} .memg b{display:block;margin-bottom:4px}
-.mrow{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:5px 0;border-top:1px solid var(--line);font-size:14px}
+.mrow{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:5px 0;border-top:1px solid var(--line);font-size:0.824rem}
 .mrow:first-child{border-top:0}
 .mchips{display:flex;flex-wrap:wrap;gap:6px}
-.mchip{display:inline-flex;align-items:center;gap:2px;font-size:13px;background:#eef2f6;border-radius:999px;padding:2px 2px 2px 10px}
-.mx{border:0;background:none;color:var(--soft);font-size:15px;line-height:1;padding:6px 8px;flex:none;cursor:pointer}
+.mchip{display:inline-flex;align-items:center;gap:2px;font-size:0.765rem;background:#eef2f6;border-radius:999px;padding:2px 2px 2px 10px}
+.mx{border:0;background:none;color:var(--soft);font-size:0.882rem;line-height:1;padding:6px 8px;flex:none;cursor:pointer}
 #say .w{cursor:pointer;border-radius:5px;-webkit-user-select:none;user-select:none}
 #say .w:active{background:rgba(37,99,235,.12)}
 #wpop{position:fixed;z-index:8;display:none;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 8px 24px rgba(0,0,0,.15);padding:10px 12px;text-align:center}
 #wpop.open{display:block}
-#wpop b{display:block;font-size:18px} #wpop span{display:block;font-size:16px;color:var(--ink);margin:2px 0}
-#wpop small{display:block;font-size:12px;color:var(--soft)} #wpop small:empty{display:none}
-#wpop button{margin-top:8px;border:1px solid var(--line);background:#f3f4f6;color:var(--ink);border-radius:999px;padding:7px 12px;font-size:14px}
+#wpop b{display:block;font-size:1.059rem} #wpop span{display:block;font-size:0.941rem;color:var(--ink);margin:2px 0}
+#wpop small{display:block;font-size:0.706rem;color:var(--soft)} #wpop small:empty{display:none}
+#wpop button{margin-top:8px;border:1px solid var(--line);background:#f3f4f6;color:var(--ink);border-radius:999px;padding:7px 12px;font-size:0.824rem}
 #ask{position:fixed;inset:0;z-index:10;background:rgba(20,24,30,.35);display:none;align-items:center;justify-content:center;padding:16px}
 #ask.open{display:flex}
 .askbox{background:#fff;border-radius:18px;padding:18px;max-width:320px;width:100%;box-shadow:0 10px 30px rgba(0,0,0,.2);text-align:center}
-.askbox p{margin:0 0 14px;font-size:16px}
+.askbox p{margin:0 0 14px;font-size:0.941rem}
 .askbtns{display:flex;gap:10px}
-.askbtns button{flex:1;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:12px;padding:11px;font-size:16px}
+.askbtns button{flex:1;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:12px;padding:11px;font-size:0.941rem}
 .askbtns .danger{background:#dc2626;border-color:#dc2626;color:#fff;font-weight:600} /* opens from Settings, so it must sit on top of it */
 .panel.open{display:flex}
-.panel h2{font-size:17px;margin:0 0 12px;display:flex;justify-content:space-between;align-items:center;position:sticky;z-index:1;background:rgb(247,248,250);padding:calc(env(safe-area-inset-top) + 18px) 0 4px;
+.panel h2{font-size:1rem;margin:0 0 12px;display:flex;justify-content:space-between;align-items:center;position:sticky;z-index:1;background:rgb(247,248,250);padding:calc(env(safe-area-inset-top) + 18px) 0 4px;
   top:calc(-14px - env(safe-area-inset-top));margin-top:calc(-14px - env(safe-area-inset-top))} /* pinned title covers right up to the top edge */
 .panel .list{overflow-y:auto;flex:1}
 .m{margin:8px 0;padding:9px 13px;border-radius:14px;background:#fff;border:1px solid var(--line);max-width:90%}
 .m.me{margin-left:auto;background:#eef2f6}
 .m small{display:block;color:var(--soft)}
-.set label{display:flex;justify-content:space-between;align-items:center;padding:12px 2px;border-bottom:1px solid var(--line);font-size:16px}
-.set input{width:22px;height:22px} .set select,.set button{font-size:15px;padding:6px 10px;border-radius:8px;border:1px solid var(--line);background:#fff;color:var(--ink)}
-.help{font-size:13px;color:var(--soft);margin-top:12px}
-.keybox{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:6px;font-size:16px}
-.keybox input{flex:1;font-size:16px;padding:8px 10px;border:1px solid var(--line);border-radius:10px}
-.keybox button{font-size:15px;padding:8px 14px;border-radius:10px;border:1px solid var(--ink);background:var(--ink);color:#fff}
-#keyState{font-size:13px;color:var(--soft);margin-left:6px}
-header h1{min-width:0;white-space:nowrap}
+.set label{display:flex;justify-content:space-between;align-items:center;padding:12px 2px;border-bottom:1px solid var(--line);font-size:0.941rem}
+.set input{width:22px;height:22px} .set select,.set button{font-size:0.882rem;padding:6px 10px;border-radius:8px;border:1px solid var(--line);background:#fff;color:var(--ink)}
+.help{font-size:0.765rem;color:var(--soft);margin-top:12px}
+.keybox{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:6px;font-size:0.941rem}
+.keybox input{flex:1;font-size:0.941rem;padding:8px 10px;border:1px solid var(--line);border-radius:10px}
+.keybox button{font-size:0.882rem;padding:8px 14px;border-radius:10px;border:1px solid var(--ink);background:var(--ink);color:#fff}
+#keyState{font-size:0.765rem;color:var(--soft);margin-left:6px}
+header h1{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .chip.lesbtn{background:var(--ink);border-color:var(--ink);color:#fff}
 #pLes,#pUse,#pRev{z-index:6;background:rgb(247,248,250)}
 .rcard{background:#fff;border:1px solid var(--line);border-radius:18px;padding:18px 16px;text-align:center;margin:4px 0 12px}
 .rcard .q{font-size:1.1rem} .rcard .hint{font-size:.82rem;color:var(--soft);margin-top:8px} .rcard .a{font-size:1.35rem;font-weight:600;margin-top:14px}
 .rcard .cnt{font-size:.76rem;color:var(--soft);margin-bottom:10px}
 .les{display:block;width:100%;text-align:left;background:#fff;border:1px solid var(--line);border-radius:14px;padding:11px 13px;margin:0 0 8px;color:var(--ink);font:inherit}
-.les b{display:block;font-size:16px} .les small{display:block;font-size:13px;color:var(--soft)} .les .done{color:#15803d}
+.les b{display:block;font-size:0.941rem} .les small{display:block;font-size:0.765rem;color:var(--soft)} .les .done{color:#15803d}
 .les.locked{opacity:.55}
 .lrow{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin:0 0 8px}
-.lrow div{flex:1} .lrow b{display:block;font-size:17px;font-weight:600} .lrow span{display:block;font-size:14px;color:var(--soft)} .lrow small{display:block;font-size:12px;color:#6b7280;margin-top:3px}
-.lrow button{flex:none;border:1px solid var(--line);background:#f3f4f6;border-radius:999px;width:38px;height:38px;font-size:16px}
-.lbtns{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 10px} .lbtns button{flex:1;min-width:140px;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:12px;padding:11px;font-size:15px}
+.lrow div{flex:1} .lrow b{display:block;font-size:1rem;font-weight:600} .lrow span{display:block;font-size:0.824rem;color:var(--soft)} .lrow small{display:block;font-size:0.706rem;color:#6b7280;margin-top:3px}
+.lrow button{flex:none;border:1px solid var(--line);background:#f3f4f6;border-radius:999px;width:44px;height:44px;font-size:0.941rem}
+.lbtns{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 10px} .lbtns button{flex:1;min-width:140px;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:12px;padding:11px;font-size:0.882rem}
 .lbtns .main{background:var(--ink);border-color:var(--ink);color:#fff;font-weight:600}
-.utab{width:100%;border-collapse:collapse;font-size:13px;background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden} .utab td,.utab th{padding:6px 8px;border-top:1px solid var(--line);text-align:left} .utab th{font-weight:600;border-top:0}
+.utab{width:100%;border-collapse:collapse;font-size:0.765rem;background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden} .utab td,.utab th{padding:6px 8px;border-top:1px solid var(--line);text-align:left} .utab th{font-weight:600;border-top:0}
 .keybox ol{padding-left:20px;margin:10px 0 0} .keybox li{margin:3px 0} .keybox a{color:#2563eb}
+/* accessibility: bigger tap targets (44px, Apple's minimum), visible keyboard focus, text size setting, reduced motion */
+html{font-size:var(--fs,17px);-webkit-text-size-adjust:100%;text-size-adjust:100%}
+.chip,.mini button,.set select,.set button,.lbtns button,#wpop button,.keybox button,.keybox input,.askbtns button{min-height:44px}
+.mx{min-width:36px;min-height:36px}
+.set input[type=checkbox]{width:26px;height:26px}
+textarea,input{font-size:max(16px,1rem) !important} /* under 16px, iPhone zooms the page when you tap the box */
+:focus-visible{outline:3px solid #2563eb;outline-offset:2px}
+.w:focus-visible{outline-offset:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none !important;transition:none !important;scroll-behavior:auto !important}}
 </style>
 </head>
 <body>
@@ -136,16 +145,16 @@ header h1{min-width:0;white-space:nowrap}
   <path d="M0 116 L70 102 L140 112 L210 106 L290 114 L400 104 L400 140 L0 140Z" fill="url(#b)"/>
 </svg>
 <main>
-  <header><h1>SPANISHGOD<span id="dot" title="checking Gemini key"></span></h1><span id="lvl" title="Your level, as the tutor judges it, and your day streak"></span><button class="icon" id="bLog" aria-label="Transcript">☰</button><button class="icon" id="bSet" aria-label="Settings">⚙</button></header>
+  <header><h1>SPANISHGOD<span id="dot" title="checking Gemini key" role="img" aria-label="checking Gemini key"></span></h1><span id="lvl" title="Your level, as the tutor judges it, and your day streak"></span><button class="icon" id="bLog" aria-label="Transcript">☰</button><button class="icon" id="bSet" aria-label="Settings">⚙</button></header>
   <div class="chips" id="chips"><button type="button" class="chip lesbtn" id="bLes">📚 Lessons</button><button type="button" class="chip lesbtn" id="bRev" hidden>🔁 Review</button></div>
   <div id="tap" role="button" aria-label="Tap to talk">
-    <section id="center"><div id="say">Hola 👋</div><div id="en">Tap anywhere here to start. Talk in Spanish, English or both.</div><div id="fix"></div><div id="pron"></div><div id="heard"></div><div id="ideas"></div></section>
-    <canvas id="wave"></canvas>
-    <div id="cap"><div id="capEs"></div><div id="capEn"></div><i class="sdot" id="sdot" title="How close your Spanish was"></i></div>
+    <section id="center"><div id="say" lang="es">Hola 👋</div><div id="en">Tap anywhere here to start. Talk in Spanish, English or both.</div><div id="fix"></div><div id="pron"></div><div id="heard"></div><div id="ideas"></div></section>
+    <canvas id="wave" aria-hidden="true"></canvas>
+    <div id="cap"><div id="capEs" lang="es"></div><div id="capEn"></div><i class="sdot" id="sdot" title="How close your Spanish was" aria-hidden="true"></i></div>
   </div>
-  <div id="state">Tap the middle of the screen to start</div>
+  <div id="state" aria-live="polite">Tap the middle of the screen to start</div>
   <div class="mini"><button id="bRep">↻ Repeat</button><button id="bSlow">🐢 Slower</button><button id="mute" aria-label="Mute microphone">🎙</button><button id="end" aria-label="Pause the conversation">❚❚ Pause</button></div>
-  <div id="note"></div>
+  <div id="note" role="status"></div>
 </main>
 <div class="panel" id="pLog"><h2>Transcript <button class="icon" data-close>✕</button></h2><div class="list" id="list"></div></div>
 <div class="panel" id="pMem"><h2>What the tutor remembers <button class="icon" data-close>✕</button></h2><div class="list" id="memList"></div>
@@ -168,10 +177,10 @@ header h1{min-width:0;white-space:nowrap}
   <div id="usPlans"></div></div>
 <div class="panel" id="pLink"><h2>Move to another phone <button class="icon" data-close>✕</button></h2>
   <p class="help" style="margin-top:0">Your memory and progress live on this phone. To bring them to another phone (or from Safari into the Home Screen app), copy this code and paste it there. Your Gemini key is not included.</p>
-  <div class="tile"><small>This phone's data</small><textarea id="lkOut" readonly rows="4" style="width:100%;margin-top:6px;font-size:12px;border:1px solid var(--line);border-radius:10px;padding:8px"></textarea>
+  <div class="tile"><small>This phone's data</small><textarea id="lkOut" aria-label="This phone's data code" readonly rows="4" style="width:100%;margin-top:6px;font-size:12px;border:1px solid var(--line);border-radius:10px;padding:8px"></textarea>
     <button type="button" id="lkCopy" class="chip" style="margin-top:6px">📋 Copy</button></div>
   <div class="tile" style="margin-top:10px"><small>Paste data from another phone (replaces this phone's)</small>
-    <textarea id="lkIn" rows="4" autocomplete="off" autocapitalize="off" spellcheck="false" style="width:100%;margin-top:6px;font-size:12px;border:1px solid var(--line);border-radius:10px;padding:8px"></textarea>
+    <textarea id="lkIn" aria-label="Paste the code from another phone" rows="4" autocomplete="off" autocapitalize="off" spellcheck="false" style="width:100%;margin-top:6px;font-size:12px;border:1px solid var(--line);border-radius:10px;padding:8px"></textarea>
     <button type="button" id="lkGo" class="chip" style="margin-top:6px">Bring it in</button>
     <small id="lkMsg" style="display:block;margin-top:8px"></small></div></div>
 <div id="wpop" role="dialog" aria-live="polite"><b id="wpW"></b><span id="wpEn"></span><small id="wpNote"></small><button type="button" id="wpSay">🔊 Hear it slowly</button></div>
@@ -180,9 +189,10 @@ header h1{min-width:0;white-space:nowrap}
 <div class="panel set" id="pSet"><h2>Settings <button class="icon" data-close>✕</button></h2>
   <div class="keybox" id="keyBox">
     <b>Gemini key</b> <span id="keyState">not set</span>
-    <div style="display:flex;gap:8px;margin-top:8px"><input type="password" id="gKey" placeholder="paste key" autocomplete="off" autocapitalize="off" spellcheck="false"><button type="button" id="bKey">Save</button></div>
+    <div style="display:flex;gap:8px;margin-top:8px"><input type="password" id="gKey" aria-label="Gemini key" placeholder="paste key" autocomplete="off" autocapitalize="off" spellcheck="false"><button type="button" id="bKey">Save</button></div>
     <ol class="help" id="keyHow"><li>Open <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a> and sign in with Google.</li><li>Tap <b>Create API key</b>, then copy it.</li><li>Paste it above and tap Save. Free; no card needed.</li></ol>
   </div>
+  <label>Text size <select id="sText"><option value="n">Normal</option><option value="l">Large</option><option value="xl">Extra large</option></select></label>
   <label>Tutor voice <select id="sVoiceType"><option value="woman">Woman (Sofía)</option><option value="man">Man (Mateo)</option></select></label>
   <label>Interrupt it by talking <input type="checkbox" id="sBarge"></label>
   <label>Mic sensitivity <select id="sSens"><option value="normal">Normal</option><option value="high">High (quiet voice)</option></select></label>
@@ -227,16 +237,18 @@ const OPENERS = ['¿Qué tal tu día?', '¿Qué hiciste hoy?', '¿Ya comiste? ¿
 const VOICES = { woman: { gemini: 'Sulafat', name: 'Sofía' }, man: { gemini: 'Puck', name: 'Mateo' } };
 
 // ---------- settings (per phone) ----------
-const S = { sVoiceType: 'woman', sBarge: true, sSens: 'normal', sPause: '2', sIdeas: '4', sLive: 'off', sCap: true, sEn: true, sFix: true };
+const S = { sText: 'n', sVoiceType: 'woman', sBarge: true, sSens: 'normal', sPause: '2', sIdeas: '4', sLive: 'off', sCap: true, sEn: true, sFix: true };
 Object.assign(S, LS.get('sg5', {})); if (!VOICES[S.sVoiceType]) S.sVoiceType = /man/.test(S.sVoiceType) && !/woman/.test(S.sVoiceType) ? 'man' : 'woman';
 function apply() {
   for (const k in S) { const el = $(k); if (!el) continue; if (el.type === 'checkbox') el.checked = S[k]; else el.value = S[k]; }
   const c = document.body.classList; c.toggle('noCap', !S.sCap); c.toggle('noEn', !S.sEn); c.toggle('noFix', !S.sFix);
   c.toggle('liveEs', S.sLive === 'es'); c.toggle('liveOff', S.sLive === 'off');
+  document.documentElement.style.setProperty('--fs', { l: '20px', xl: '23px' }[S.sText] || '17px');
 }
 for (const k in S) $(k)?.addEventListener('change', (e) => { S[k] = e.target.type === 'checkbox' ? e.target.checked : e.target.value; LS.set('sg5', S); apply(); });
 apply();
 const note = (t) => { $('note').textContent = t || ''; };
+const RM = window.matchMedia ? matchMedia('(prefers-reduced-motion: reduce)') : { matches: false }; // the phone's "Reduce motion" setting
 
 // ================= Gemini (Google's free tier, called straight from this phone with your key) =================
 const G = 'https://generativelanguage.googleapis.com/v1beta/';
@@ -316,7 +328,7 @@ const unb64 = (s) => { const b = atob(s), u = new Uint8Array(b.length); for (let
 
 // ---------- key ----------
 async function keyStatus(check) {
-  $('dot').className = KEY ? 'on' : ''; $('dot').title = KEY ? 'Gemini key saved' : 'No Gemini key yet';
+  $('dot').className = KEY ? 'on' : ''; $('dot').title = KEY ? 'Gemini key saved' : 'No Gemini key yet'; $('dot').setAttribute('aria-label', $('dot').title);
   $('keyState').textContent = KEY ? 'saved ✓' : 'not set'; $('gKey').placeholder = KEY ? 'paste to change' : 'paste key';
   $('keyHow').style.display = KEY ? 'none' : '';
   if (!KEY) { if (!convo) { show('Hola 👋', 'First, paste your free Gemini key: tap ⚙ Settings.'); } return; }
@@ -390,14 +402,14 @@ function showIdeas(on) {
     if (m && m[1]) { s.textContent = m[1]; const e = document.createElement('small'); e.textContent = m[2]; s.append(e); } else s.textContent = i;
     box.append(s);
   }
-  try { box.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } catch {}
+  try { box.scrollIntoView({ block: 'nearest', behavior: RM.matches ? 'auto' : 'smooth' }); } catch {}
 }
 function renderWords(el, text) {
   el.textContent = '';
   for (const part of String(text || '').split(/(\s+)/)) {
     if (!part) continue;
     if (/^\s+$/.test(part) || !/[\p{L}]/u.test(part)) { el.append(part); continue; }
-    const s = document.createElement('span'); s.className = 'w'; s.textContent = part; el.append(s);
+    const s = document.createElement('span'); s.className = 'w'; s.textContent = part; s.tabIndex = 0; s.setAttribute('role', 'button'); el.append(s);
   }
 }
 const show = (say, en, fix) => { const n = (say || '').length; renderWords($('say'), say); hidePop(); $('say').className = n > 160 ? 'xl' : n > 90 ? 'l' : ''; $('center').scrollTop = 0; $('en').textContent = en || ''; $('fix').textContent = fix ? `✏️ "${fix.better}"${fix.why ? '  ·  ' + fix.why : ''}` : ''; };
@@ -475,6 +487,7 @@ let dotAnim = 0;
 function setDot(score) {
   const d = $('sdot'), id = ++dotAnim;
   if (score == null || score <= 30) { d.style.background = '#fff'; return; }
+  if (RM.matches) { d.style.background = dotColor(score); return; }
   const t0 = performance.now(), dur = 250 + (score - 30) * 5;
   const step = (now) => { if (id !== dotAnim) return; const f = Math.min(1, (now - t0) / dur), e = 1 - (1 - f) ** 3; d.style.background = dotColor(30 + (score - 30) * e); if (f < 1) requestAnimationFrame(step); };
   requestAnimationFrame(step);
@@ -997,6 +1010,7 @@ async function openWord(span) {
   $('wpEn').textContent = d.en || '(no meaning found)';
   $('wpNote').textContent = [d.base && 'from ' + d.base, d.note].filter(Boolean).join(' · ');
 }
+$('say').addEventListener('keydown', (e) => { const w = e.target.closest('.w'); if (!w || (e.key !== 'Enter' && e.key !== ' ')) return; e.preventDefault(); e.stopPropagation(); popFor === w ? hidePop() : openWord(w); });
 $('say').addEventListener('click', (e) => { const w = e.target.closest('.w'); if (!w) return; e.stopPropagation(); popFor === w ? hidePop() : openWord(w); });
 document.addEventListener('pointerdown', (e) => { if (!e.target.closest('#wpop') && !e.target.closest('.w')) hidePop(); });
 $('tap').addEventListener('pointerdown', (e) => {
@@ -1013,6 +1027,8 @@ $('tap').addEventListener('pointermove', (e) => {
 });
 ['pointerup', 'pointercancel'].forEach((ev) => $('tap').addEventListener(ev, () => { clearTimeout(holdT); $('cap').style.opacity = ''; const erase = armed && paused; armed = false; unpause(); if (erase) eraseUtterance(); }));
 $('tap').oncontextmenu = (e) => e.preventDefault();
+$('tap').tabIndex = 0; // keyboard / switch control: Enter or Space = tap
+$('tap').addEventListener('keydown', (e) => { if (e.target !== $('tap') || (e.key !== 'Enter' && e.key !== ' ')) return; e.preventDefault(); $('tap').onclick(e); });
 $('tap').onclick = (e) => {
   if (e && e.target.closest && e.target.closest('.w, #wpop')) return;
   if (held) { held = false; return; }
@@ -1063,7 +1079,7 @@ function barChart(el, tipEl, items, max) {
     if (i === 0 || i === n - 1 || i === Math.floor(n / 2)) s += `<text x="${x + bw / 2}" y="${H - 6}" text-anchor="middle">${esc(it.label)}</text>`;
     s += `<rect class="hit" data-i="${i}" x="${L + i * slot}" y="0" width="${slot}" height="${H}"><title>${esc(it.tip)}</title></rect>`;
   });
-  el.innerHTML = s + '</svg>';
+  el.innerHTML = s + '</svg>'; el.firstChild.setAttribute('aria-label', items.filter((it) => it.value).map((it) => it.tip).join('; ') || 'No practice yet');
   const pk = (i) => { tipEl.textContent = items[i].tip; el.querySelectorAll('.bar').forEach((b) => b.classList.toggle('dim', b.dataset.i !== String(i))); };
   el.querySelectorAll('.hit').forEach((h) => { h.onclick = () => pk(+h.dataset.i); h.onmouseenter = () => pk(+h.dataset.i); });
 }
@@ -1100,7 +1116,7 @@ function lessonList() {
   for (const l of SGLessons.LESSONS) {
     const open = SGPlans.can(ENT(), 'lesson', { free: l.free }), d = done[l.id];
     const b = document.createElement('button'); b.type = 'button'; b.className = 'les' + (open ? '' : ' locked');
-    const t = document.createElement('b'); t.textContent = (open ? '' : '🔒 ') + l.es;
+    const t = document.createElement('b'); t.textContent = (open ? '' : '🔒 ') + l.es; t.lang = 'es';
     const sub = document.createElement('small'); sub.textContent = `${l.title} · ${l.level} · ${l.items.length} phrases`;
     b.append(t, sub);
     if (d) { const k = document.createElement('small'); k.className = 'done'; k.textContent = `✓ Done${d.n > 1 ? ` ${d.n} times` : ''}${d.best != null ? ` · best score ${d.best}` : ''}`; b.append(k); }
@@ -1116,10 +1132,10 @@ function lessonOpen(l) {
   for (const it of l.items) {
     const r = document.createElement('div'); r.className = 'lrow';
     const tx = document.createElement('div'), es = document.createElement('b'), en = document.createElement('span');
-    es.textContent = it.es; en.textContent = it.en; tx.append(es, en);
+    es.textContent = it.es; es.lang = 'es'; en.textContent = it.en; tx.append(es, en);
     if (it.note) { const n = document.createElement('small'); n.textContent = it.note; tx.append(n); }
-    const play = document.createElement('button'); play.type = 'button'; play.textContent = '🔊'; play.setAttribute('aria-label', 'Hear it'); play.onclick = () => playLine(it.es, false);
-    const slow = document.createElement('button'); slow.type = 'button'; slow.textContent = '🐢'; slow.setAttribute('aria-label', 'Hear it slowly'); slow.onclick = () => playLine(it.es, true);
+    const play = document.createElement('button'); play.type = 'button'; play.textContent = '🔊'; play.setAttribute('aria-label', 'Hear: ' + it.es); play.onclick = () => playLine(it.es, false);
+    const slow = document.createElement('button'); slow.type = 'button'; slow.textContent = '🐢'; slow.setAttribute('aria-label', 'Hear slowly: ' + it.es); slow.onclick = () => playLine(it.es, true);
     r.append(tx, play, slow); box.append(r);
   }
   const btns = document.createElement('div'); btns.className = 'lbtns';
@@ -1171,10 +1187,27 @@ $('lkGo').onclick = () => {
 $('bForget').onclick = () => $('ask').classList.add('open');
 $('askNo').onclick = () => $('ask').classList.remove('open');
 $('askYes').onclick = () => { $('ask').classList.remove('open'); LS.del('sgProfile'); LS.del('sgPending'); $('bMem').onclick(); }; // nothing left waiting to be learned either
-document.querySelectorAll('[data-close]').forEach((b) => (b.onclick = () => b.closest('.panel').classList.remove('open')));
+document.querySelectorAll('[data-close]').forEach((b) => { b.setAttribute('aria-label', 'Close'); b.onclick = () => b.closest('.panel').classList.remove('open'); });
+// Screen readers: each panel is a dialog named by its title; focus moves into it when it opens and back when it closes
+const panelFocus = new Map();
+document.querySelectorAll('.panel').forEach((pn) => {
+  pn.setAttribute('role', 'dialog'); if (!pn.hasAttribute('aria-label')) pn.setAttribute('aria-label', pn.querySelector('h2')?.firstChild?.textContent.trim() || 'Panel');
+  new MutationObserver(() => {
+    const open = pn.classList.contains('open');
+    if (open && !panelFocus.has(pn)) { panelFocus.set(pn, document.activeElement); pn.querySelector('[data-close]')?.focus({ preventScroll: true }); }
+    else if (!open && panelFocus.has(pn)) { const back = panelFocus.get(pn); panelFocus.delete(pn); if (back && back.isConnected && back.focus) back.focus({ preventScroll: true }); }
+  }).observe(pn, { attributes: true, attributeFilter: ['class'] });
+});
+document.addEventListener('keydown', (e) => {
+  if (e.key !== 'Escape') return;
+  if ($('ask').classList.contains('open')) return $('ask').classList.remove('open');
+  if ($('wpop').classList.contains('open')) return hidePop();
+  const top = [...document.querySelectorAll('.panel.open')].sort((a, b) => (+getComputedStyle(b).zIndex || 0) - (+getComputedStyle(a).zIndex || 0))[0];
+  if (top) top.classList.remove('open');
+});
 function addChip(name) {
-  const b = document.createElement('button'); b.className = 'chip' + (name === scene ? ' on' : ''); b.textContent = name;
-  b.onclick = async () => { scene = name; history = []; last = null; log = []; lastTarget = ''; setPron(''); SID = rid(); document.querySelectorAll('.chip').forEach((c) => c.classList.toggle('on', c === b)); stopVoice(); convo = false; startConvo(); };
+  const b = document.createElement('button'); b.type = 'button'; b.className = 'chip' + (name === scene ? ' on' : ''); b.textContent = name; b.setAttribute('aria-pressed', String(name === scene));
+  b.onclick = async () => { scene = name; history = []; last = null; log = []; lastTarget = ''; setPron(''); SID = rid(); document.querySelectorAll('#chips .chip:not(.lesbtn)').forEach((c) => { c.classList.toggle('on', c === b); c.setAttribute('aria-pressed', String(c === b)); }); stopVoice(); convo = false; startConvo(); };
   $('chips').append(b); return b;
 }
 for (const name of Object.keys(SCENES)) addChip(name);
@@ -1191,7 +1224,7 @@ const cv = $('wave'), cx = cv.getContext('2d'), tmp = new Uint8Array(512); let a
   let outLvl = 0;
   if (state === 'speaking') { if (playing && playing.speech) outLvl = 0.35 + 0.25 * Math.sin(t * 3.1) * Math.sin(t * 1.7); else if (outAn) { outAn.getByteTimeDomainData(tmp); let s = 0; for (const v of tmp) s += (v - 128) ** 2; outLvl = Math.min(1, Math.sqrt(s / tmp.length) / 30); } }
   const target = paused ? 1.5 : { idle: 1.5, listening: 3 + micLevel * 30, hearing: 6 + micLevel * 40, thinking: 6, speaking: 8 + outLvl * 40 }[state];
-  amp += (target - amp) * 0.15; t += state === 'thinking' ? 0.025 : 0.06;
+  if (RM.matches) { amp = Math.min(target, 3); } else { amp += (target - amp) * 0.15; t += state === 'thinking' ? 0.025 : 0.06; } // reduce motion: an almost still line
   for (let k = 0; k < 5; k++) {
     cx.beginPath();
     for (let x = 0; x <= w; x += 3) { const u = (x / w - 0.5) * 2, env = Math.exp(-u * u * 7); const y = h / 2 + Math.sin(x * 0.02 * (1 + k * 0.22) + t * (1 + k * 0.35) + k * 1.3) * amp * env * (1 - k * 0.15); x ? cx.lineTo(x, y) : cx.moveTo(x, y); }
