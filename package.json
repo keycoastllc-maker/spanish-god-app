@@ -1,0 +1,13 @@
+{
+  "name": "spanish-god-app",
+  "private": true,
+  "version": "0.2.0",
+  "description": "Spanish God phone app (single-page PWA). No build step: the files are served as-is.",
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "lint": "node scripts/check.mjs",
+    "check": "node scripts/check.mjs && node --test test/*.test.js",
+    "serve": "python3 -m http.server 8080"
+  },
+  "engines": { "node": ">=20" }
+}
