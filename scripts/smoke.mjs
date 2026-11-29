@@ -1,0 +1,65 @@
+// Browser smoke test (optional, needs Playwright + Chrome): `npm run smoke`.
+// Serves the app, opens it as a phone-sized page with no Gemini key, and clicks through the
+// screens that don't need a key: lessons, progress, usage, moving data. Fails on any page error.
+import { createServer } from 'node:http';
+import { readFile } from 'node:fs/promises';
+import { join, dirname, extname } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { createRequire } from 'node:module';
+
+const require = createRequire(import.meta.url);
+let chromium;
+try { ({ chromium } = require('playwright')); } catch {
+  try { ({ chromium } = require(join(process.env.NPM_GLOBAL || '/home/claude/.npm-global/lib/node_modules', 'playwright'))); } catch { console.log('Playwright not installed; skipping smoke test.'); process.exit(0); }
+}
+const root = join(dirname(fileURLToPath(import.meta.url)), '..');
+const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.webmanifest': 'application/manifest+json', '.png': 'image/png' };
+const server = createServer(async (req, res) => {
+  const p = decodeURIComponent(new URL(req.url, 'http://x').pathname); const f = join(root, p === '/' ? 'index.html' : p);
+  try { const b = await readFile(f); res.writeHead(200, { 'content-type': TYPES[extname(f)] || 'application/octet-stream' }); res.end(b); } catch { res.writeHead(404); res.end(); }
+}).listen(0);
+const url = `http://127.0.0.1:${server.address().port}/`;
+const errors = [], ok = (c, m) => { if (!c) throw new Error('✗ ' + m); console.log('✓ ' + m); };
+const browser = await chromium.launch({ executablePath: process.env.CHROME || '/usr/bin/google-chrome', args: ['--no-sandbox'] });
+try {
+  const page = await browser.newPage({ viewport: { width: 375, height: 740 } });
+  page.on('pageerror', (e) => errors.push(e.message));
+  page.on('console', (m) => { if (m.type() === 'error' && !/favicon|Failed to load resource/.test(m.text())) errors.push(m.text()); });
+  await page.route(/generativelanguage\.googleapis\.com/, (r) => r.abort());
+  await page.goto(url + '?pro=1');
+  ok(await page.locator('#chips .chip').count() >= 11, 'scene chips + Lessons button render');
+  ok(await page.locator('#chips').getByText('Taquería').count() === 1, 'Mexico scenes are there');
+  // header fits on a small phone: the settings button is still on screen
+  const set = await page.locator('#bSet').boundingBox(); ok(set && set.x + set.width <= 375, 'header fits a 375px screen');
+  await page.click('#bLes');
+  ok(await page.locator('#lesList .les').count() === 10, 'lessons list shows 10 lessons');
+  await page.locator('#lesList .les').first().click();
+  ok(await page.locator('#lesList .lrow').count() >= 6, 'a lesson opens with its phrases');
+  ok((await page.locator('#lesHead').textContent()) === 'Saludos y presentaciones', 'lesson title in Spanish');
+  await page.getByText('✓ I finished this lesson').click();
+  ok((await page.getByText('✓ Saved to your progress').count()) === 1, 'finishing a lesson saves it');
+  await page.getByText('‹ All lessons').click();
+  ok((await page.locator('#lesList .done').count()) === 1, 'the list marks it done');
+  await page.locator('#pLes [data-close]').click();
+  ok(/🔥/.test(await page.locator('#lvl').textContent()) === false, 'no streak badge for a single day');
+  await page.click('#bSet'); await page.click('#bProg');
+  ok((await page.locator('#pgStreak').textContent()) === '1', 'progress shows a 1-day streak');
+  ok((await page.locator('#pgLes').textContent()) === '1/10', 'progress shows lessons done');
+  await page.locator('#pProg [data-close]').click();
+  await page.click('#bUse');
+  ok((await page.locator('#usCalls').textContent()) === '0', 'usage panel opens with zero calls');
+  ok(await page.locator('#usPlans table tr').count() === 6, 'Pro plan preview shows with ?pro=1');
+  await page.locator('#pUse [data-close]').click();
+  // Move data: a bad code is refused, a damaged-but-valid code doesn't break the memory screen
+  await page.click('#bLink');
+  const code = await page.locator('#lkOut').inputValue(); ok(code.startsWith('SG1:'), 'transfer code is made');
+  await page.fill('#lkIn', 'garbage'); await page.click('#lkGo');
+  ok(/doesn't look right/.test(await page.locator('#lkMsg').textContent()), 'bad code refused');
+  const broken = 'SG1:' + Buffer.from(JSON.stringify({ p: { facts: 'oops', name: 'Begoña' }, g: { days: { '2026-11-28': { c: 1, t: 2 } } } })).toString('base64');
+  await page.fill('#lkIn', broken); await page.click('#lkGo');
+  ok(/Done/.test(await page.locator('#lkMsg').textContent()), 'damaged code is cleaned and accepted');
+  await page.locator('#pLink [data-close]').click();
+  await page.click('#bMem');
+  ok(/Begoña/.test(await page.locator('#memList').textContent()), 'memory screen still works after import');
+  ok(errors.length === 0, 'no page errors' + (errors.length ? ': ' + errors.join(' | ') : ''));
+} finally { await browser.close(); server.close(); }
