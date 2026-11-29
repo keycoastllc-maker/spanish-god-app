@@ -13,101 +13,125 @@
 <link rel="icon" href="icon-192.png">
 <title>Spanish God</title>
 <style>
-:root{--ink:#2b2f36;--soft:#9aa1aa;--line:#e3e6ea;--warn:#b45309}
+:root{--ink:#2b2f36;--soft:#6b7280;--line:#e3e6ea;--warn:#b45309}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%;overflow:hidden;background:linear-gradient(#f7f8fa,#eceff2);color:var(--ink);font:17px/1.45 -apple-system,"SF Pro Display","Helvetica Neue",system-ui,sans-serif}
+html,body{margin:0;height:100%;overflow:hidden;background:linear-gradient(#f7f8fa,#eceff2);color:var(--ink);font:1rem/1.45 -apple-system,"SF Pro Display","Helvetica Neue",system-ui,sans-serif}
 .mtn{position:fixed;left:0;right:0;bottom:0;width:100%;height:38vh;z-index:0;pointer-events:none}
 main{position:relative;z-index:1;display:flex;flex-direction:column;height:100dvh;max-width:480px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 10px) 16px calc(env(safe-area-inset-bottom) + 14px)}
 header{display:flex;align-items:center;gap:10px}
-header h1{flex:1;margin:0;font-size:15px;font-weight:500;letter-spacing:.08em;color:var(--soft)}
+header h1{flex:1;margin:0;font-size:0.882rem;font-weight:500;letter-spacing:.08em;color:var(--soft)}
 #dot{width:8px;height:8px;border-radius:50%;background:#cbd5e1;display:inline-block;margin-left:6px;vertical-align:middle}
 #dot.on{background:#22c55e}
-#lvl{font-size:12px;color:var(--soft);border:1px solid var(--line);border-radius:999px;padding:3px 9px} #lvl:empty{display:none}
-.icon{width:40px;height:40px;border-radius:50%;border:0;background:rgba(255,255,255,.7);color:var(--ink);font-size:18px;box-shadow:0 1px 4px rgba(0,0,0,.08)}
+#lvl{font-size:0.706rem;color:var(--soft);border:1px solid var(--line);border-radius:999px;padding:3px 9px} #lvl:empty{display:none}
+.icon{width:44px;height:44px;flex:none;border-radius:50%;border:0;background:rgba(255,255,255,.7);color:var(--ink);font-size:1.059rem;box-shadow:0 1px 4px rgba(0,0,0,.08)}
 .chips{display:flex;gap:8px;overflow-x:auto;padding:12px 0 4px;scrollbar-width:none}
 .chips::-webkit-scrollbar{display:none}
-.chip{flex:none;border:1px solid var(--line);background:rgba(255,255,255,.75);color:var(--ink);border-radius:999px;padding:7px 13px;font-size:14px}
+.chip{flex:none;border:1px solid var(--line);background:rgba(255,255,255,.75);color:var(--ink);border-radius:999px;padding:7px 13px;font-size:0.824rem}
 .chip.on{border-color:var(--ink);font-weight:600}
 #tap{flex:1;display:flex;flex-direction:column;min-height:0;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 #center{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:flex-start;align-items:center;text-align:center;gap:10px;padding:8px 6px;overflow-y:auto}
 /* spacers keep short replies centered, but a long reply starts at the top and scrolls instead of being cut in half */
 #center::before,#center::after{content:'';flex:1 1 0;margin:-5px 0}
-#say{font-size:23px;line-height:1.35;max-width:24em} #say.l{font-size:20px} #say.xl{font-size:18px}
-#en{font-size:15px;color:var(--soft)}
-#fix{font-size:14px;background:rgba(255,247,214,.9);border-radius:12px;padding:7px 12px;max-width:26em}
+#say{font-size:1.353rem;line-height:1.35;max-width:24em} #say.l{font-size:1.176rem} #say.xl{font-size:1.059rem}
+#en{font-size:0.882rem;color:var(--soft)}
+#fix{font-size:0.824rem;background:rgba(255,247,214,.9);border-radius:12px;padding:7px 12px;max-width:26em}
 #fix:empty,#en:empty{display:none}
-#pron{font-size:16px;background:rgba(255,255,255,.85);border:1px solid var(--line);border-radius:12px;padding:7px 12px;max-width:26em} #pron:empty{display:none}
-#pron small{display:block;font-size:12px;color:var(--soft);margin-bottom:2px}
+#pron{font-size:0.941rem;background:rgba(255,255,255,.85);border:1px solid var(--line);border-radius:12px;padding:7px 12px;max-width:26em} #pron:empty{display:none}
+#pron small{display:block;font-size:0.706rem;color:var(--soft);margin-bottom:2px}
 .pok{color:#15803d} .pno{color:#dc2626;text-decoration:underline;text-decoration-style:wavy}
 #heard{display:none}
 #cap{text-align:center;min-height:2.6em;margin:-4px 8px 4px;line-height:1.3}
-#capEs{font-size:15px;color:var(--ink)} #capEn{font-size:13px;color:var(--soft)}
+#capEs{font-size:0.882rem;color:var(--ink)} #capEn{font-size:0.765rem;color:var(--soft)}
 #cap{position:relative;padding:0 18px}
 .sdot{position:absolute;right:-6px;top:calc(.65em - 6px);box-sizing:border-box;width:12px;height:12px;border-radius:50%;
   border:2px solid #c9ced6;background:#fff;background-clip:padding-box;box-shadow:0 1px 2px rgba(0,0,0,.12)}
-#cap .me{font-size:11px;letter-spacing:.06em;color:var(--soft);margin-right:6px}
+#cap .me{font-size:0.647rem;letter-spacing:.06em;color:var(--soft);margin-right:6px}
 body.liveEs #capEn,body.liveOff #cap{display:none}
 #ideas{display:flex;flex-direction:column;align-items:center;gap:6px;max-width:28em}
 #ideas:empty{display:none}
-#ideas span{font-size:14px;background:rgba(255,255,255,.85);border:1px dashed #c3c9d1;border-radius:12px;padding:5px 10px;color:var(--ink)}
-#ideas small{display:block;font-size:12px;color:#a3aab3;margin-top:1px}
+#ideas span{font-size:0.824rem;background:rgba(255,255,255,.85);border:1px dashed #c3c9d1;border-radius:12px;padding:5px 10px;color:var(--ink)}
+#ideas small{display:block;font-size:0.706rem;color:#6b7280;margin-top:1px}
 #mute{display:none;padding:8px 11px !important} body.live #mute{display:inline-block}
 body.muted #mute{background:#2b2f36 !important;color:#fff !important;border-color:#2b2f36 !important}
 #end{display:none} body.live #end{display:inline-block}
 body.noCap #say,body.noCap #heard{visibility:hidden} body.noEn #en{display:none} body.noFix #fix{display:none}
 #wave{width:calc(100% + 32px);margin:0 -16px;height:110px;display:block}
-#state{text-align:center;font-size:14px;color:var(--soft);min-height:20px;margin:2px 0 10px}
+#state{text-align:center;font-size:0.824rem;color:var(--soft);min-height:20px;margin:2px 0 10px}
 .mini{display:flex;justify-content:center;gap:8px}
-.mini button{border:1px solid var(--line);background:rgba(255,255,255,.8);color:var(--ink);border-radius:999px;padding:8px 14px;font-size:14px}
-#note{font-size:13px;color:var(--warn);text-align:center;margin-top:8px}
+.mini button{border:1px solid var(--line);background:rgba(255,255,255,.8);color:var(--ink);border-radius:999px;padding:8px 14px;font-size:0.824rem}
+#note{font-size:0.765rem;color:var(--warn);text-align:center;margin-top:8px}
 #note:empty{display:none}
 .panel{position:fixed;inset:0;z-index:5;background:rgba(247,248,250,.97);display:none;flex-direction:column;padding:calc(env(safe-area-inset-top) + 14px) 18px calc(env(safe-area-inset-bottom) + 24px);max-width:480px;margin:0 auto;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
 .panel > *{flex-shrink:0} .panel .list{flex-shrink:1}
 #pLink .tile{flex:none}
 #pMem,#pProg,#pLink{z-index:6;background:rgb(247,248,250)}
 .tiles{display:flex;gap:10px;margin:4px 0 6px} .tile{flex:1;background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px}
-.tile b{display:block;font-size:30px;font-weight:600;line-height:1.1} .tile small{color:var(--soft);font-size:12px}
-#pProg h3{font-size:14px;margin:18px 0 6px} #pProg h3 small{font-weight:400;color:var(--soft);margin-left:6px}
+.tile b{display:block;font-size:1.765rem;font-weight:600;line-height:1.1} .tile small{color:var(--soft);font-size:0.706rem}
+#pProg h3{font-size:0.824rem;margin:18px 0 6px} #pProg h3 small{font-weight:400;color:var(--soft);margin-left:6px}
 .chart svg{display:block;width:100%;height:auto;background:#fff;border:1px solid var(--line);border-radius:14px}
 .chart .bar{fill:#2563eb} .chart .bar.dim{fill:#93b4f5} .chart .hit{fill:transparent;cursor:pointer}
-.chart text{font-size:10px;fill:#9aa1aa} .chart .base{stroke:#e3e6ea;stroke-width:1}
-.ctip{font-size:13px;color:var(--ink);min-height:18px;margin-top:6px}
+.chart text{font-size:10px;fill:#6b7280} .chart .base{stroke:#e3e6ea;stroke-width:1}
+.ctip{font-size:0.765rem;color:var(--ink);min-height:18px;margin-top:6px}
 #pMem .list{flex:none;overflow:visible} /* the whole screen scrolls, not a box inside it */
 .memg{max-width:100%} .memg b{display:block;margin-bottom:4px}
-.mrow{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:5px 0;border-top:1px solid var(--line);font-size:14px}
+.mrow{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:5px 0;border-top:1px solid var(--line);font-size:0.824rem}
 .mrow:first-child{border-top:0}
 .mchips{display:flex;flex-wrap:wrap;gap:6px}
-.mchip{display:inline-flex;align-items:center;gap:2px;font-size:13px;background:#eef2f6;border-radius:999px;padding:2px 2px 2px 10px}
-.mx{border:0;background:none;color:var(--soft);font-size:15px;line-height:1;padding:6px 8px;flex:none;cursor:pointer}
+.mchip{display:inline-flex;align-items:center;gap:2px;font-size:0.765rem;background:#eef2f6;border-radius:999px;padding:2px 2px 2px 10px}
+.mx{border:0;background:none;color:var(--soft);font-size:0.882rem;line-height:1;padding:6px 8px;flex:none;cursor:pointer}
 #say .w{cursor:pointer;border-radius:5px;-webkit-user-select:none;user-select:none}
 #say .w:active{background:rgba(37,99,235,.12)}
 #wpop{position:fixed;z-index:8;display:none;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 8px 24px rgba(0,0,0,.15);padding:10px 12px;text-align:center}
 #wpop.open{display:block}
-#wpop b{display:block;font-size:18px} #wpop span{display:block;font-size:16px;color:var(--ink);margin:2px 0}
-#wpop small{display:block;font-size:12px;color:var(--soft)} #wpop small:empty{display:none}
-#wpop button{margin-top:8px;border:1px solid var(--line);background:#f3f4f6;color:var(--ink);border-radius:999px;padding:7px 12px;font-size:14px}
+#wpop b{display:block;font-size:1.059rem} #wpop span{display:block;font-size:0.941rem;color:var(--ink);margin:2px 0}
+#wpop small{display:block;font-size:0.706rem;color:var(--soft)} #wpop small:empty{display:none}
+#wpop button{margin-top:8px;border:1px solid var(--line);background:#f3f4f6;color:var(--ink);border-radius:999px;padding:7px 12px;font-size:0.824rem}
 #ask{position:fixed;inset:0;z-index:10;background:rgba(20,24,30,.35);display:none;align-items:center;justify-content:center;padding:16px}
 #ask.open{display:flex}
 .askbox{background:#fff;border-radius:18px;padding:18px;max-width:320px;width:100%;box-shadow:0 10px 30px rgba(0,0,0,.2);text-align:center}
-.askbox p{margin:0 0 14px;font-size:16px}
+.askbox p{margin:0 0 14px;font-size:0.941rem}
 .askbtns{display:flex;gap:10px}
-.askbtns button{flex:1;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:12px;padding:11px;font-size:16px}
+.askbtns button{flex:1;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:12px;padding:11px;font-size:0.941rem}
 .askbtns .danger{background:#dc2626;border-color:#dc2626;color:#fff;font-weight:600} /* opens from Settings, so it must sit on top of it */
 .panel.open{display:flex}
-.panel h2{font-size:17px;margin:0 0 12px;display:flex;justify-content:space-between;align-items:center;position:sticky;z-index:1;background:rgb(247,248,250);padding:calc(env(safe-area-inset-top) + 18px) 0 4px;
+.panel h2{font-size:1rem;margin:0 0 12px;display:flex;justify-content:space-between;align-items:center;position:sticky;z-index:1;background:rgb(247,248,250);padding:calc(env(safe-area-inset-top) + 18px) 0 4px;
   top:calc(-14px - env(safe-area-inset-top));margin-top:calc(-14px - env(safe-area-inset-top))} /* pinned title covers right up to the top edge */
 .panel .list{overflow-y:auto;flex:1}
 .m{margin:8px 0;padding:9px 13px;border-radius:14px;background:#fff;border:1px solid var(--line);max-width:90%}
 .m.me{margin-left:auto;background:#eef2f6}
 .m small{display:block;color:var(--soft)}
-.set label{display:flex;justify-content:space-between;align-items:center;padding:12px 2px;border-bottom:1px solid var(--line);font-size:16px}
-.set input{width:22px;height:22px} .set select,.set button{font-size:15px;padding:6px 10px;border-radius:8px;border:1px solid var(--line);background:#fff;color:var(--ink)}
-.help{font-size:13px;color:var(--soft);margin-top:12px}
-.keybox{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:6px;font-size:16px}
-.keybox input{flex:1;font-size:16px;padding:8px 10px;border:1px solid var(--line);border-radius:10px}
-.keybox button{font-size:15px;padding:8px 14px;border-radius:10px;border:1px solid var(--ink);background:var(--ink);color:#fff}
-#keyState{font-size:13px;color:var(--soft);margin-left:6px}
+.set label{display:flex;justify-content:space-between;align-items:center;padding:12px 2px;border-bottom:1px solid var(--line);font-size:0.941rem}
+.set input{width:22px;height:22px} .set select,.set button{font-size:0.882rem;padding:6px 10px;border-radius:8px;border:1px solid var(--line);background:#fff;color:var(--ink)}
+.help{font-size:0.765rem;color:var(--soft);margin-top:12px}
+.keybox{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:6px;font-size:0.941rem}
+.keybox input{flex:1;font-size:0.941rem;padding:8px 10px;border:1px solid var(--line);border-radius:10px}
+.keybox button{font-size:0.882rem;padding:8px 14px;border-radius:10px;border:1px solid var(--ink);background:var(--ink);color:#fff}
+#keyState{font-size:0.765rem;color:var(--soft);margin-left:6px}
+header h1{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chip.lesbtn{background:var(--ink);border-color:var(--ink);color:#fff}
+#pLes,#pUse,#pRev{z-index:6;background:rgb(247,248,250)}
+.rcard{background:#fff;border:1px solid var(--line);border-radius:18px;padding:18px 16px;text-align:center;margin:4px 0 12px}
+.rcard .q{font-size:1.1rem} .rcard .hint{font-size:.82rem;color:var(--soft);margin-top:8px} .rcard .a{font-size:1.35rem;font-weight:600;margin-top:14px}
+.rcard .cnt{font-size:.76rem;color:var(--soft);margin-bottom:10px}
+.les{display:block;width:100%;text-align:left;background:#fff;border:1px solid var(--line);border-radius:14px;padding:11px 13px;margin:0 0 8px;color:var(--ink);font:inherit}
+.les b{display:block;font-size:0.941rem} .les small{display:block;font-size:0.765rem;color:var(--soft)} .les .done{color:#15803d}
+.les.locked{opacity:.55}
+.lrow{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin:0 0 8px}
+.lrow div{flex:1} .lrow b{display:block;font-size:1rem;font-weight:600} .lrow span{display:block;font-size:0.824rem;color:var(--soft)} .lrow small{display:block;font-size:0.706rem;color:#6b7280;margin-top:3px}
+.lrow button{flex:none;border:1px solid var(--line);background:#f3f4f6;border-radius:999px;width:44px;height:44px;font-size:0.941rem}
+.lbtns{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 10px} .lbtns button{flex:1;min-width:140px;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:12px;padding:11px;font-size:0.882rem}
+.lbtns .main{background:var(--ink);border-color:var(--ink);color:#fff;font-weight:600}
+.utab{width:100%;border-collapse:collapse;font-size:0.765rem;background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden} .utab td,.utab th{padding:6px 8px;border-top:1px solid var(--line);text-align:left} .utab th{font-weight:600;border-top:0}
 .keybox ol{padding-left:20px;margin:10px 0 0} .keybox li{margin:3px 0} .keybox a{color:#2563eb}
+/* accessibility: bigger tap targets (44px, Apple's minimum), visible keyboard focus, text size setting, reduced motion */
+html{font-size:var(--fs,17px);-webkit-text-size-adjust:100%;text-size-adjust:100%}
+.chip,.mini button,.set select,.set button,.lbtns button,#wpop button,.keybox button,.keybox input,.askbtns button{min-height:44px}
+.mx{min-width:36px;min-height:36px}
+.set input[type=checkbox]{width:26px;height:26px}
+textarea,input{font-size:max(16px,1rem) !important} /* under 16px, iPhone zooms the page when you tap the box */
+:focus-visible{outline:3px solid #2563eb;outline-offset:2px}
+.w:focus-visible{outline-offset:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none !important;transition:none !important;scroll-behavior:auto !important}}
 </style>
 </head>
 <body>
@@ -121,16 +145,16 @@ body.noCap #say,body.noCap #heard{visibility:hidden} body.noEn #en{display:none}
   <path d="M0 116 L70 102 L140 112 L210 106 L290 114 L400 104 L400 140 L0 140Z" fill="url(#b)"/>
 </svg>
 <main>
-  <header><h1>SPANISHGOD<span id="dot" title="checking Gemini key"></span></h1><span id="lvl" title="Your level, as the tutor judges it"></span><button class="icon" id="bLog" aria-label="Transcript">☰</button><button class="icon" id="bSet" aria-label="Settings">⚙</button></header>
-  <div class="chips" id="chips"></div>
+  <header><h1>SPANISHGOD<span id="dot" title="checking Gemini key" role="img" aria-label="checking Gemini key"></span></h1><span id="lvl" title="Your level, as the tutor judges it, and your day streak"></span><button class="icon" id="bLog" aria-label="Transcript">☰</button><button class="icon" id="bSet" aria-label="Settings">⚙</button></header>
+  <div class="chips" id="chips"><button type="button" class="chip lesbtn" id="bLes">📚 Lessons</button><button type="button" class="chip lesbtn" id="bRev" hidden>🔁 Review</button></div>
   <div id="tap" role="button" aria-label="Tap to talk">
-    <section id="center"><div id="say">Hola 👋</div><div id="en">Tap anywhere here to start. Talk in Spanish, English or both.</div><div id="fix"></div><div id="pron"></div><div id="heard"></div><div id="ideas"></div></section>
-    <canvas id="wave"></canvas>
-    <div id="cap"><div id="capEs"></div><div id="capEn"></div><i class="sdot" id="sdot" title="How close your Spanish was"></i></div>
+    <section id="center"><div id="say" lang="es">Hola 👋</div><div id="en">Tap anywhere here to start. Talk in Spanish, English or both.</div><div id="fix"></div><div id="pron"></div><div id="heard"></div><div id="ideas"></div></section>
+    <canvas id="wave" aria-hidden="true"></canvas>
+    <div id="cap"><div id="capEs" lang="es"></div><div id="capEn"></div><i class="sdot" id="sdot" title="How close your Spanish was" aria-hidden="true"></i></div>
   </div>
-  <div id="state">Tap the middle of the screen to start</div>
+  <div id="state" aria-live="polite">Tap the middle of the screen to start</div>
   <div class="mini"><button id="bRep">↻ Repeat</button><button id="bSlow">🐢 Slower</button><button id="mute" aria-label="Mute microphone">🎙</button><button id="end" aria-label="Pause the conversation">❚❚ Pause</button></div>
-  <div id="note"></div>
+  <div id="note" role="status"></div>
 </main>
 <div class="panel" id="pLog"><h2>Transcript <button class="icon" data-close>✕</button></h2><div class="list" id="list"></div></div>
 <div class="panel" id="pMem"><h2>What the tutor remembers <button class="icon" data-close>✕</button></h2><div class="list" id="memList"></div>
@@ -138,15 +162,25 @@ body.noCap #say,body.noCap #heard{visibility:hidden} body.noEn #en{display:none}
   <div style="text-align:center;margin-top:10px"><button type="button" id="bForget" class="chip">🗑 Forget everything</button></div></div>
 <div class="panel" id="pProg"><h2>My progress <button class="icon" data-close>✕</button></h2>
   <div class="tiles"><div class="tile"><b id="pgAvg">–</b><small>Average score, last 7 days</small></div><div class="tile"><b id="pgWeek">–</b><small>Conversations this week</small></div></div>
+  <div class="tiles"><div class="tile"><b id="pgStreak">–</b><small>Day streak</small></div><div class="tile"><b id="pgBest">–</b><small>Best streak</small></div><div class="tile"><b id="pgLes">–</b><small>Lessons done</small></div></div>
   <h3>Score per day <small>last 14 days</small></h3><div class="chart" id="pgScore"></div><div class="ctip" id="pgScoreTip">Tap a bar to see that day.</div>
   <h3>Conversations per week <small>last 8 weeks</small></h3><div class="chart" id="pgConv"></div><div class="ctip" id="pgConvTip">Tap a bar to see that week.</div>
   <p class="help">Score is how correct your Spanish was (the dot after each sentence), averaged per day. Days with no practice are left blank.</p></div>
+<div class="panel" id="pLes"><h2><span id="lesHead">Lessons</span> <button class="icon" data-close>✕</button></h2><div class="list" id="lesList"></div></div>
+<div class="panel" id="pRev" role="dialog" aria-label="Review"><h2>Review <button class="icon" data-close>✕</button></h2><div id="revBox"></div>
+  <p class="help">Phrases you missed come back here: from the tutor's corrections, warm-up drills, and lessons you add. Each "I got it" brings a phrase back later (1, 2, 4, 7, 15, then 30 days); a miss brings it back tomorrow.</p></div>
+<div class="panel" id="pUse"><h2>Usage this month <button class="icon" data-close>✕</button></h2>
+  <div class="tiles"><div class="tile"><b id="usMin">–</b><small>Talking minutes (you + tutor)</small></div><div class="tile"><b id="usCalls">–</b><small>Gemini calls</small></div></div>
+  <div class="tiles"><div class="tile"><b id="usUsd">–</b><small>What it would cost on paid Gemini</small></div><div class="tile"><b id="usPer">–</b><small>Per minute (plan assumes 3.5¢)</small></div></div>
+  <div id="usKinds" class="help"></div>
+  <p class="help">You pay nothing: your key uses Google's free tier. These numbers use Google's own token counts and the paid prices from January 2027, so they show what the same use would cost a paid service. Kept on this phone only.</p>
+  <div id="usPlans"></div></div>
 <div class="panel" id="pLink"><h2>Move to another phone <button class="icon" data-close>✕</button></h2>
   <p class="help" style="margin-top:0">Your memory and progress live on this phone. To bring them to another phone (or from Safari into the Home Screen app), copy this code and paste it there. Your Gemini key is not included.</p>
-  <div class="tile"><small>This phone's data</small><textarea id="lkOut" readonly rows="4" style="width:100%;margin-top:6px;font-size:12px;border:1px solid var(--line);border-radius:10px;padding:8px"></textarea>
+  <div class="tile"><small>This phone's data</small><textarea id="lkOut" aria-label="This phone's data code" readonly rows="4" style="width:100%;margin-top:6px;font-size:12px;border:1px solid var(--line);border-radius:10px;padding:8px"></textarea>
     <button type="button" id="lkCopy" class="chip" style="margin-top:6px">📋 Copy</button></div>
   <div class="tile" style="margin-top:10px"><small>Paste data from another phone (replaces this phone's)</small>
-    <textarea id="lkIn" rows="4" autocomplete="off" autocapitalize="off" spellcheck="false" style="width:100%;margin-top:6px;font-size:12px;border:1px solid var(--line);border-radius:10px;padding:8px"></textarea>
+    <textarea id="lkIn" aria-label="Paste the code from another phone" rows="4" autocomplete="off" autocapitalize="off" spellcheck="false" style="width:100%;margin-top:6px;font-size:12px;border:1px solid var(--line);border-radius:10px;padding:8px"></textarea>
     <button type="button" id="lkGo" class="chip" style="margin-top:6px">Bring it in</button>
     <small id="lkMsg" style="display:block;margin-top:8px"></small></div></div>
 <div id="wpop" role="dialog" aria-live="polite"><b id="wpW"></b><span id="wpEn"></span><small id="wpNote"></small><button type="button" id="wpSay">🔊 Hear it slowly</button></div>
@@ -155,9 +189,10 @@ body.noCap #say,body.noCap #heard{visibility:hidden} body.noEn #en{display:none}
 <div class="panel set" id="pSet"><h2>Settings <button class="icon" data-close>✕</button></h2>
   <div class="keybox" id="keyBox">
     <b>Gemini key</b> <span id="keyState">not set</span>
-    <div style="display:flex;gap:8px;margin-top:8px"><input type="password" id="gKey" placeholder="paste key" autocomplete="off" autocapitalize="off" spellcheck="false"><button type="button" id="bKey">Save</button></div>
+    <div style="display:flex;gap:8px;margin-top:8px"><input type="password" id="gKey" aria-label="Gemini key" placeholder="paste key" autocomplete="off" autocapitalize="off" spellcheck="false"><button type="button" id="bKey">Save</button></div>
     <ol class="help" id="keyHow"><li>Open <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a> and sign in with Google.</li><li>Tap <b>Create API key</b>, then copy it.</li><li>Paste it above and tap Save. Free; no card needed.</li></ol>
   </div>
+  <label>Text size <select id="sText"><option value="n">Normal</option><option value="l">Large</option><option value="xl">Extra large</option></select></label>
   <label>Tutor voice <select id="sVoiceType"><option value="woman">Woman (Sofía)</option><option value="man">Man (Mateo)</option></select></label>
   <label>Interrupt it by talking <input type="checkbox" id="sBarge"></label>
   <label>Mic sensitivity <select id="sSens"><option value="normal">Normal</option><option value="high">High (quiet voice)</option></select></label>
@@ -170,29 +205,50 @@ body.noCap #say,body.noCap #heard{visibility:hidden} body.noEn #en{display:none}
   <label>Check the speaker <button type="button" id="bTest">🔊 Test voice</button></label>
   <label>What the tutor remembers about me <button type="button" id="bMem">🧠 See</button></label>
   <label>My progress <button type="button" id="bProg">📈 See</button></label>
+  <label>Lessons <button type="button" id="bLes2">📚 Open</button></label>
+  <label>Usage this month <button type="button" id="bUse">📊 See</button></label>
   <label>Move my data to another phone <button type="button" id="bLink">🔗 Move</button></label>
   <div class="help">Everything runs on Google Gemini's free tier with your key: the tutor, hearing you, and the Sofía/Mateo voices. No PC needed. Nothing is charged unless you add billing to your Google account yourself. If the free daily voice allowance runs out, the phone's own Spanish voice takes over until it resets (midnight Pacific). Sentences it has already said are saved on the phone and replay free. Free-tier data may be used by Google to improve its products.<br><br>If the tutor cuts itself off when its voice comes out of the speaker, turn off "Interrupt it by talking" or use earbuds. Tap = start / cut in / "I'm done". Hold = pause until you let go. Hold and slide left = erase what you just said. ❚❚ Pause = mic off until you tap again.</div>
 </div>
+<script src="lib/core.js"></script>
+<script src="lib/lessons.js"></script>
+<script src="lib/plans.js"></script>
 <script>
 {
 const $ = (id) => document.getElementById(id);
 const LS = { get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }, del(k) { try { localStorage.removeItem(k); } catch {} } };
-const SCENES = { 'Casual chat': '', 'Warm-up': 'WARMUP', 'Order food': 'Ordering food at a restaurant in Mexico City. You are the waiter.', 'Travel': 'Checking into a small hotel in Spain. You are the receptionist.', 'Directions': 'Asking for directions on a street in Madrid. You are a friendly local.', 'Shopping': 'Buying clothes at a market. You are the seller.' };
-const OFF = [['Hola, ¿cómo estás?', 'Hi, how are you?'], ['¿Dónde está el baño?', 'Where is the bathroom?'], ['Quisiera un café, por favor.', "I'd like a coffee, please."], ['¿Cuánto cuesta?', 'How much is it?'], ['No entiendo. ¿Puede repetir?', "I don't understand. Can you repeat?"], ['La cuenta, por favor.', 'The check, please.']];
+// Scenes are set in Mexico, to match the Mexican Spanish the tutor speaks (the old Spain/Madrid scenes pulled it toward Spain's Spanish)
+const SCENES = { 'Casual chat': '', 'Warm-up': 'WARMUP',
+  'Taquería': 'Ordering at a busy taquería in Mexico City. You are the taquero (the person making the tacos).',
+  'Doctor': 'A visit to a doctor\'s office in Mexico. You are the doctor: kind and calm. Speak to the patient as "usted".',
+  'Job interview': 'A job interview at an office in Monterrey. You are the interviewer: professional and friendly. Speak to the learner as "usted".',
+  'In-laws': 'Dinner at your partner\'s parents\' house in Puebla. You are the mother-in-law: warm, curious, a little protective.',
+  'Phone call': 'A phone call to a small business in Mexico. You answer the phone at the front desk with "¿Bueno?" and speak to the caller as "usted".',
+  'Directions': 'Asking for directions on a street in Guadalajara. You are a friendly local.',
+  'Shopping': 'Shopping at a market stall in Oaxaca. You are the seller, happy to bargain a little.',
+  'Travel': 'Checking into a small hotel in Oaxaca. You are the receptionist.' };
+// Lessons practiced with the tutor become a scene "LESSON:<id>"; a drill lesson (ser/estar) runs as a warm-up
+const lessonOf = (v) => (/^LESSON:/.test(v || '') ? SGLessons.byId(String(v).slice(7)) : null);
+const warmScene = (v) => v === 'WARMUP' || lessonOf(v)?.scene === 'WARMUP-LESSON';
+const OFF_OLD = [['Hola, ¿cómo estás?', 'Hi, how are you?'], ['¿Dónde está el baño?', 'Where is the bathroom?'], ['Quisiera un café, por favor.', "I'd like a coffee, please."], ['¿Cuánto cuesta?', 'How much is it?'], ['No entiendo. ¿Puede repetir?', "I don't understand. Can you repeat?"], ['La cuenta, por favor.', 'The check, please.']];
+// "Say after me" when offline or out of free allowance: the built-in lesson phrases (all checked Spanish)
+const OFF = [...OFF_OLD, ...SGLessons.LESSONS.flatMap((l) => l.items.map((i) => [i.es, i.en]))].filter((x, i, a) => a.findIndex((y) => y[0] === x[0]) === i);
 const OPENERS = ['¿Qué tal tu día?', '¿Qué hiciste hoy?', '¿Ya comiste? ¿Qué comiste?', '¿Qué planes tienes para el fin de semana?', '¿Cuál es tu comida favorita?', 'Si pudieras viajar mañana, ¿adónde irías?', '¿Qué música te gusta?', '¿Tomas café o té por la mañana?', '¿Qué tiempo hace donde estás?', '¿Tienes mascotas?', '¿Viste alguna película buena últimamente?', '¿Por qué quieres aprender español?', '¿Qué te gusta hacer para relajarte?', '¿Prefieres la playa o las montañas?', '¿Cómo dormiste anoche?', '¿Qué estás tomando ahora mismo?', '¿Cuál fue la mejor parte de tu semana?', '¿Sabes cocinar? ¿Qué cocinas?', '¿Practicas algún deporte?', 'Cuéntame algo interesante que pasó hoy.'];
 const VOICES = { woman: { gemini: 'Sulafat', name: 'Sofía' }, man: { gemini: 'Puck', name: 'Mateo' } };
 
 // ---------- settings (per phone) ----------
-const S = { sVoiceType: 'woman', sBarge: true, sSens: 'normal', sPause: '2', sIdeas: '4', sLive: 'off', sCap: true, sEn: true, sFix: true };
+const S = { sText: 'n', sVoiceType: 'woman', sBarge: true, sSens: 'normal', sPause: '2', sIdeas: '4', sLive: 'off', sCap: true, sEn: true, sFix: true };
 Object.assign(S, LS.get('sg5', {})); if (!VOICES[S.sVoiceType]) S.sVoiceType = /man/.test(S.sVoiceType) && !/woman/.test(S.sVoiceType) ? 'man' : 'woman';
 function apply() {
   for (const k in S) { const el = $(k); if (!el) continue; if (el.type === 'checkbox') el.checked = S[k]; else el.value = S[k]; }
   const c = document.body.classList; c.toggle('noCap', !S.sCap); c.toggle('noEn', !S.sEn); c.toggle('noFix', !S.sFix);
   c.toggle('liveEs', S.sLive === 'es'); c.toggle('liveOff', S.sLive === 'off');
+  document.documentElement.style.setProperty('--fs', { l: '20px', xl: '23px' }[S.sText] || '17px');
 }
 for (const k in S) $(k)?.addEventListener('change', (e) => { S[k] = e.target.type === 'checkbox' ? e.target.checked : e.target.value; LS.set('sg5', S); apply(); });
 apply();
 const note = (t) => { $('note').textContent = t || ''; };
+const RM = window.matchMedia ? matchMedia('(prefers-reduced-motion: reduce)') : { matches: false }; // the phone's "Reduce motion" setting
 
 // ================= Gemini (Google's free tier, called straight from this phone with your key) =================
 const G = 'https://generativelanguage.googleapis.com/v1beta/';
@@ -257,10 +313,14 @@ async function gcall(kind, body, { stream = false, signal } = {}) {
   const e = new Error({ key: 'Google rejected the Gemini key. Check Settings ⚙ → Gemini key.', offline: 'No internet connection.', limit: 'The free Gemini allowance is used up for now.' }[why] || `Gemini error (${why}).`); e.code = why; throw e;
 }
 const partsText = (j) => (j?.candidates?.[0]?.content?.parts || []).filter((p) => p.text && !p.thought).map((p) => p.text).join('');
-async function gjson(kind, prompt, { temp = 0.2, max = 1200, audio = null } = {}) {
+// Usage meter: Google's real token counts for every call, priced at the paid 2027 rates (lib/plans.js).
+// Free-tier users pay nothing; this shows what the same use would cost on Spanish God Pro.
+function meter(kind, usage, learnerSec = 0) { if (!usage && !learnerSec) return; try { LS.set('sgMeter', SGPlans.record(LS.get('sgMeter', null), kind, usage, { learnerSec })); } catch {} }
+async function gjson(kind, prompt, { temp = 0.2, max = 1200, audio = null, learnerSec = 0 } = {}) {
   const parts = [{ text: prompt }]; if (audio) parts.unshift({ inlineData: { mimeType: 'audio/wav', data: b64(audio) } });
   const r = await gcall(kind, { contents: [{ role: 'user', parts }], generationConfig: { temperature: temp, maxOutputTokens: max, responseMimeType: 'application/json' } });
-  const t = partsText(await r.json()).trim().replace(/^```(json)?|```$/g, '');
+  const j = await r.json(); meter(kind, j.usageMetadata, learnerSec);
+  const t = partsText(j).trim().replace(/^```(json)?|```$/g, '');
   try { return JSON.parse(t); } catch { const m = t.match(/\{[\s\S]*\}/); return m ? JSON.parse(m[0]) : {}; }
 }
 const b64 = (buf) => { const u = new Uint8Array(buf); let s = ''; for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); return btoa(s); };
@@ -268,7 +328,7 @@ const unb64 = (s) => { const b = atob(s), u = new Uint8Array(b.length); for (let
 
 // ---------- key ----------
 async function keyStatus(check) {
-  $('dot').className = KEY ? 'on' : ''; $('dot').title = KEY ? 'Gemini key saved' : 'No Gemini key yet';
+  $('dot').className = KEY ? 'on' : ''; $('dot').title = KEY ? 'Gemini key saved' : 'No Gemini key yet'; $('dot').setAttribute('aria-label', $('dot').title);
   $('keyState').textContent = KEY ? 'saved ✓' : 'not set'; $('gKey').placeholder = KEY ? 'paste to change' : 'paste key';
   $('keyHow').style.display = KEY ? 'none' : '';
   if (!KEY) { if (!convo) { show('Hola 👋', 'First, paste your free Gemini key: tap ⚙ Settings.'); } return; }
@@ -301,7 +361,8 @@ async function geminiSay(text, voiceName, slow) {
   try {
     const prompt = `${STYLE}${slow ? ' Speak slowly and clearly, like you are helping a beginner.' : ''}\nSay this:\n${text}`;
     const r = await gcall('tts', { contents: [{ parts: [{ text: prompt }] }], generationConfig: { responseModalities: ['AUDIO'], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName } } } } });
-    const data = (await r.json()).candidates?.[0]?.content?.parts?.find((p) => p.inlineData)?.inlineData;
+    const j = await r.json(); meter('tts', j.usageMetadata);
+    const data = j.candidates?.[0]?.content?.parts?.find((p) => p.inlineData)?.inlineData;
     if (!data?.data) return null;
     const clip = { pcm: unb64(data.data), rate: Number(/rate=(\d+)/.exec(data.mimeType || '')?.[1]) || 24000 };
     cput(k, clip); voiceNoted = false; return clip;
@@ -341,14 +402,14 @@ function showIdeas(on) {
     if (m && m[1]) { s.textContent = m[1]; const e = document.createElement('small'); e.textContent = m[2]; s.append(e); } else s.textContent = i;
     box.append(s);
   }
-  try { box.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } catch {}
+  try { box.scrollIntoView({ block: 'nearest', behavior: RM.matches ? 'auto' : 'smooth' }); } catch {}
 }
 function renderWords(el, text) {
   el.textContent = '';
   for (const part of String(text || '').split(/(\s+)/)) {
     if (!part) continue;
     if (/^\s+$/.test(part) || !/[\p{L}]/u.test(part)) { el.append(part); continue; }
-    const s = document.createElement('span'); s.className = 'w'; s.textContent = part; el.append(s);
+    const s = document.createElement('span'); s.className = 'w'; s.textContent = part; s.tabIndex = 0; s.setAttribute('role', 'button'); el.append(s);
   }
 }
 const show = (say, en, fix) => { const n = (say || '').length; renderWords($('say'), say); hidePop(); $('say').className = n > 160 ? 'xl' : n > 90 ? 'l' : ''; $('center').scrollTop = 0; $('en').textContent = en || ''; $('fix').textContent = fix ? `✏️ "${fix.better}"${fix.why ? '  ·  ' + fix.why : ''}` : ''; };
@@ -426,15 +487,16 @@ let dotAnim = 0;
 function setDot(score) {
   const d = $('sdot'), id = ++dotAnim;
   if (score == null || score <= 30) { d.style.background = '#fff'; return; }
+  if (RM.matches) { d.style.background = dotColor(score); return; }
   const t0 = performance.now(), dur = 250 + (score - 30) * 5;
   const step = (now) => { if (id !== dotAnim) return; const f = Math.min(1, (now - t0) / dur), e = 1 - (1 - f) ** 3; d.style.background = dotColor(30 + (score - 30) * e); if (f < 1) requestAnimationFrame(step); };
   requestAnimationFrame(step);
 }
 // Hearing: Gemini listens to the recording and writes down your words (and an English version) in one go
 const JUNK = /^(gracias( por ver)?|subt[ií]tulos.*|thanks? for watching.*|thank you\.?|\[.*\]|\(.*\)|\.+|…|amara\.org.*|suscr[ií]bete.*)$/i;
-async function stt(wav) {
+async function stt(wav, final = false) { // final = the whole sentence (counted as your talking time); live captions aren't
   const d = await gjson('fast', `Transcribe this recording exactly as spoken. The speaker is learning Spanish and mixes English and Spanish freely, even mid-sentence: write each word in the language it was actually spoken, with Spanish accents (é, ñ, ¿). Don't correct their mistakes, don't translate inside "text", don't add words. If there is no speech, only noise or silence, "text" is "".
-Return JSON only: {"text":"what they said","en":"English translation of text (the same as text if it was all English)"}`, { temp: 0, max: 600, audio: wav });
+Return JSON only: {"text":"what they said","en":"English translation of text (the same as text if it was all English)"}`, { temp: 0, max: 600, audio: wav, learnerSec: final ? Math.max(0, wav.byteLength - 44) / 32000 : 0 });
   const clean = (s) => String(s || '').replace(/\s+/g, ' ').replace(/^[\s.,…-]+/, '').trim();
   const text = clean(d.text); return JUNK.test(text) ? { text: '', en: '' } : { text, en: clean(d.en) };
 }
@@ -453,7 +515,7 @@ async function endCapture() {
   if (!KEY) { note('Paste your free Gemini key in Settings ⚙ first.'); return listen(); }
   try {
     capId++;
-    const r = await stt(wav);
+    const r = await stt(wav, true);
     if (!convo) return;
     if (!r.text) { setState('listening', 'Didn\'t catch that. Say it again?'); return; }
     setCap(r.text, r.en && r.en !== r.text ? r.en : '');
@@ -580,7 +642,7 @@ LEVEL: Beginner
 IDEAS: Normalmente cocinamos… (We usually cook…) | Mi plato favorito es… (My favorite dish is…) | Los domingos… (On Sundays…)`;
 function turnMode({ history = [], text = '' }) {
   const t = String(text).trim(); if (!t) return 'es';
-  if (/\b(i don'?t (understand|get it|know what)|what does (that|it) mean|what\?|huh|i'?m (lost|confused)|no entiendo|no comprendo|qu[eé] significa|in english|en ingl[eé]s)\b/i.test(t)) return 'lost';
+  if (SGCore.isLost(t)) return 'lost';
   const recent = history.filter((h) => h.role === 'assistant').slice(-3).map((h) => String(h.content));
   return recent.some((r) => /^\s*(quick )?tip\b/i.test(r) || isEnglish(r.split(/(?<=[.!?])\s/)[0])) ? 'es' : 'tip';
 }
@@ -594,8 +656,8 @@ function buildMessages({ history = [], text = '', scene = '', topic = '', voice,
   const favNote = !favs.length ? '' : stalled
     ? `\n(They have nothing to say right now. Don't ask what they want to do or talk about. Instead ask ONE specific, easy question about ${pickFav()}, building on what you know (${known}), and teach one useful new word for it.)`
     : `\n(Their favorite topics: ${favs.join(', ')}. If the chat stalls, ask something specific about one of these and teach a useful new word for it.)`;
-  const isWarm = scene === 'WARMUP', topicChip = /^TOPIC:/.test(scene) ? String(scene).slice(6, 46) : '';
-  const sceneText = isWarm ? warmupText(prof) : topicChip ? `Casual chat about their favorite topic: ${topicChip}. Ask specific, interesting questions about it, build on what you know about them, and teach useful new words for it.` : scene;
+  const isWarm = warmScene(scene), topicChip = /^TOPIC:/.test(scene) ? String(scene).slice(6, 46) : '', lesson = lessonOf(scene);
+  const sceneText = lesson ? (isWarm ? warmupText(prof) + '\n' : '') + SGLessons.lessonScene(lesson) : isWarm ? warmupText(prof) : topicChip ? `Casual chat about their favorite topic: ${topicChip}. Ask specific, interesting questions about it, build on what you know about them, and teach useful new words for it.` : scene;
   const messages = [{ role: 'system', content: SYSTEM(name) + profileText(prof) + (sceneText ? `\nScene: ${sceneText}` : '') + (topic && !isWarm && !topicChip ? `\nSuggested topic (only if needed): ${String(topic).slice(0, 200)}` : '') }];
   for (const h of history.slice(-40)) if ((h.role === 'user' || h.role === 'assistant') && h.content) messages.push({ role: h.role, content: h.role === 'assistant' ? `REPLY: ${String(h.content).slice(0, 1500)}` : String(h.content).slice(0, 1500) });
   const t = String(text).trim();
@@ -633,7 +695,7 @@ function toGemini(messages) {
 // ---------- long-term memory (kept on this phone) ----------
 const okId = (s) => /^[a-z0-9]{8,40}$/i.test(String(s || ''));
 const EMPTY = () => ({ name: '', facts: [], interests: [], style: [], mistakes: [], words: [], level: '', talks: 0, updated: '' });
-const profile = () => ({ ...EMPTY(), ...LS.get('sgProfile', {}) });
+const profile = () => SGCore.cleanProfile(LS.get('sgProfile', {}));
 function profileText(p) {
   if (!p || !(p.name || p.facts.length || p.interests.length)) return '';
   const L = [];
@@ -668,7 +730,60 @@ function recordProgress(text, score) {
   if (p.lastSid !== SID) { d.c++; p.lastSid = SID; }
   d.t++; if (typeof score === 'number') { d.s += score; d.n++; }
   const keep = Object.keys(p.days).sort().slice(-120); p.days = Object.fromEntries(keep.map((k) => [k, p.days[k]]));
-  LS.set('sgProgress', p);
+  p.best = SGCore.streaks(p.days, today(), p.best).best; // remembered, because days older than 120 are trimmed
+  LS.set('sgProgress', p); badge();
+}
+// The chip by the header: "Beginner · 🔥 3" (level from the tutor, streak from progress)
+let level = '';
+function badge() {
+  const st = SGCore.streaks(LS.get('sgProgress', { days: {} }).days, today()).current;
+  $('lvl').textContent = [level, st >= 2 ? '🔥 ' + st : ''].filter(Boolean).join(' · ');
+}
+// A lesson counts as done when you tap "I finished it", or after 5 answers while practicing it with the tutor
+function markLesson(id, score = null) {
+  LS.set('sgProgress', SGCore.addLesson(LS.get('sgProgress', { days: {} }), id, today(), score)); badge();
+}
+// ---------- review queue (spaced repetition, stored in sgProgress.review) ----------
+function addReview(item) { LS.set('sgProgress', SGCore.reviewAdd(LS.get('sgProgress', { days: {} }), item, today())); reviewChip(); }
+function reviewChip() {
+  const n = SGCore.reviewDue(LS.get('sgProgress', { days: {} }), today()).length, b = $('bRev');
+  b.hidden = !n; b.textContent = `🔁 Review (${n} due)`; b.setAttribute('aria-label', `Review: ${n} phrase${n === 1 ? '' : 's'} due`);
+}
+let revQueue = [], revRetry = new Set();
+function reviewStart() { revQueue = SGCore.reviewDue(LS.get('sgProgress', { days: {} }), today()).slice(0, 20); revRetry = new Set(); reviewCard(); $('pRev').classList.add('open'); }
+function reviewCard(shown = false) {
+  const box = $('revBox'); box.textContent = '';
+  const r = revQueue[0], card = document.createElement('div'); card.className = 'rcard'; box.append(card);
+  const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; e.textContent = text; return e; };
+  if (!r) { card.append(el('div', 'q', '✓ All done for today'), el('div', 'hint', 'New phrases show up here when you miss something.')); reviewChip(); return; }
+  card.append(el('div', 'cnt', `${revQueue.length} left`));
+  card.append(el('div', 'q', r.en ? `How do you say: "${r.en}"?` : r.src === 'fix' ? 'Say it the right way:' : 'Listen, then say it out loud:'));
+  if (r.hint) card.append(el('div', 'hint', r.hint));
+  const btns = document.createElement('div'); btns.className = 'lbtns';
+  const btn = (text, fn, main) => { const b = el('button', main ? 'main' : '', text); b.type = 'button'; b.onclick = fn; btns.append(b); return b; };
+  if (!shown) {
+    if (!r.en && r.src !== 'fix') btn('🔊 Hear it', () => playLine(r.es, false));
+    btn('Show the Spanish', () => reviewCard(true), true).focus();
+  } else {
+    const a = el('div', 'a', r.es); a.lang = 'es'; card.append(a);
+    btn('🔊 Hear it', () => playLine(r.es, false)); btn('🐢 Slowly', () => playLine(r.es, true));
+    const grade = (ok) => {
+      // a miss is shown once more at the end of this session, but only the first answer moves it between boxes
+      if (!revRetry.has(r.key)) LS.set('sgProgress', SGCore.reviewGrade(LS.get('sgProgress', { days: {} }), r.key, ok, today()));
+      revQueue.shift(); if (!ok && !revRetry.has(r.key)) { revRetry.add(r.key); revQueue.push(r); }
+      badge(); reviewCard();
+    };
+    const g2 = document.createElement('div'); g2.className = 'lbtns';
+    for (const [t, ok] of [['✗ I missed it', false], ['✓ I got it', true]]) { const b = el('button', ok ? 'main' : '', t); b.type = 'button'; b.onclick = () => grade(ok); g2.append(b); }
+    box.append(btns, g2); return;
+  }
+  box.append(btns);
+}
+let lessonRun = { sid: '', n: 0, s: 0, k: 0, saved: false };
+function lessonTurn(id, score) {
+  if (lessonRun.sid !== SID) lessonRun = { sid: SID, n: 0, s: 0, k: 0, saved: false };
+  lessonRun.n++; if (typeof score === 'number') { lessonRun.s += score; lessonRun.k++; }
+  if (lessonRun.n >= 5 && !lessonRun.saved) { lessonRun.saved = true; markLesson(id, lessonRun.k ? lessonRun.s / lessonRun.k : null); note('Lesson saved to your progress ✓'); }
 }
 // The conversation waits in "pending" until 5 quiet minutes (or the next app start); then the tutor learns from it once
 function recordTurn(text, reply) {
@@ -766,12 +881,13 @@ function pronCheck(target, said) {
   const marks = parts.map((w) => { const k = words(w).join(' '), i = pool.indexOf(k); if (i >= 0) { pool.splice(i, 1); ok++; return `<span class="pok">${esc(w)}</span>`; } return `<span class="pno">${esc(w)}</span>`; });
   return `<small>${ok === parts.length ? '🎯 Every word came through clearly' : `🎯 ${ok} of ${parts.length} words came through. Practice the red ones`}</small>${marks.join(' ')}`;
 }
+const pronMissed = (target, said) => { const pool = words(said); return words(target).filter((w) => { const i = pool.indexOf(w); if (i >= 0) { pool.splice(i, 1); return false; } return true; }).length; };
 function heard(text) {
   $('heard').textContent = text;
-  if (scene === 'Warm-up' && lastTarget) setPron(pronCheck(lastTarget, text));
-  const short = words(text).length <= 6;
-  if (short && /(repeat|again|repite|otra vez|say (that|it) again)/i.test(text)) { log.push({ role: 'me', text }); return lastBufs.length ? replay() : listen(); }
-  if (short && /(slower|slowly|despacio|m[aá]s lento)/i.test(text)) { log.push({ role: 'me', text }); return last ? sayLocal(last.reply, true) : listen(); }
+  if (warmScene(SCENES[scene]) && lastTarget) { setPron(pronCheck(lastTarget, text)); if (pronMissed(lastTarget, text)) addReview({ es: lastTarget, hint: 'From a warm-up drill', src: 'warm-up' }); }
+  // only when the WHOLE thing they said is the request ("¿puedes repetir?"), not "fui al cine otra vez"
+  if (SGCore.isRepeatRequest(text)) { log.push({ role: 'me', text }); return lastBufs.length ? replay() : listen(); }
+  if (SGCore.isSlowRequest(text)) { log.push({ role: 'me', text }); return last ? sayLocal(last.reply, true) : listen(); }
   talk(text);
 }
 const LABELS = 'SCORE|REPLY|ENGLISH|FIX|LEVEL|IDEAS|TARGET';
@@ -784,10 +900,10 @@ async function talk(text, nudge = false) {
   const c = ctrl = new AbortController(), t0 = token;
   const before = history.slice(); if (text) history.push({ role: 'user', content: text });
   const body = { history: before, text, nudge, sid: SID, scene: SCENES[scene], topic: before.length <= 6 ? topic : '', voice: S.sVoiceType };
-  const spanishOnly = body.scene !== 'WARMUP' && turnMode(body) === 'es' && !!String(text || '').trim();
+  const spanishOnly = !warmScene(body.scene) && turnMode(body) === 'es' && !!String(text || '').trim();
   const openers = before.filter((h) => h.role === 'assistant');
   const noHola = !!String(text || '').trim() && !before.some((h) => h.role === 'user') && openers.length === 1 && /^\s*¡?\s*hola\b/i.test(openers[0].content || '');
-  let full = '', voiced = false, spokenText = '', gotScore = false;
+  let full = '', voiced = false, spokenText = '', gotScore = false, usage = null;
   // The spoken part: drop a second "¡Hola!" and, on Spanish-only turns, any English sentence
   const spokenOf = (reply) => {
     let r = reply.trim(), cut = '';
@@ -805,11 +921,12 @@ async function talk(text, nudge = false) {
       while ((i = buf.indexOf('\n')) >= 0) {
         const line = buf.slice(0, i).trim(); buf = buf.slice(i + 1);
         if (!line.startsWith('data:')) continue;
-        try { full += partsText(JSON.parse(line.slice(5))); } catch { continue; }
+        try { const j = JSON.parse(line.slice(5)); if (j.usageMetadata) usage = j.usageMetadata; full += partsText(j); } catch { continue; }
         if (!gotScore && text) { const sm = full.match(/SCORE:\s*(none|\d+)[^\n]*\n/i); if (sm) { gotScore = true; if (!capturing) setDot(looksSpanish(text) && /\d/.test(sm[1]) ? Math.min(100, +sm[1]) : null); } }
         if (!voiced) { if (/\b(ENGLISH|FIX|LEVEL|IDEAS):/i.test(full.slice(full.indexOf('REPLY:') + 1))) voice(); else { const so = replyOf(full).trim(); if (so) show(so, '', null); } }
       }
     }
+    meter('tutor', usage);
     if (t0 !== token) return;
     voice();
     const pick = (k) => (full.match(new RegExp(`\\b${k}:[ \\t]*(.*?)(?=\\s+\\b(?:${LABELS}):|\\n|$)`)) || [])[1]?.trim() || '';
@@ -821,13 +938,15 @@ async function talk(text, nudge = false) {
       ideas: pick('IDEAS').split('|').map((s) => s.trim()).filter(Boolean).slice(0, 3).map((s) => { const q = s.match(/^(.*?)\s*\((.*)\)$/); return q && q[1].trim().toLowerCase() === q[2].trim().toLowerCase() ? q[1].trim() : s; }) };
     if (!spokenText) enqueue(tts(reply));
     history.push({ role: 'assistant', content: m.reply }); history = history.slice(-40);
-    last = m; lastTarget = scene === 'Warm-up' ? m.target || '' : '';
+    last = m; lastTarget = warmScene(SCENES[scene]) ? m.target || '' : '';
     show(m.reply, m.english && m.english.trim() !== m.reply.trim() ? m.english : '', m.fix);
-    if (m.level) $('lvl').textContent = m.level;
+    if (m.level) { level = m.level; badge(); }
     ideas = m.ideas || []; showIdeas(false);
     if (text && !capturing && !gotScore) setDot(score);
     log.push({ role: 'tutor', text: m.reply, extra: [m.english, m.fix && '✏️ ' + m.fix.better].filter(Boolean).join(' · ') });
     recordTurn(text, m.reply); recordProgress(text, score);
+    if (m.fix && looksSpanish(text) && m.fix.better.length <= 160) addReview({ es: m.fix.better, hint: `You said: "${String(text).slice(0, 70)}"${m.fix.why ? '. ' + m.fix.why : ''}`, src: 'fix' });
+    const les = lessonOf(body.scene); if (les && String(text || '').trim()) lessonTurn(les.id, score);
   } catch (e) {
     if (e.name === 'AbortError') { if (spokenText) history.push({ role: 'assistant', content: spokenText }); return; }
     if (spokenText) history.push({ role: 'assistant', content: spokenText });
@@ -891,6 +1010,7 @@ async function openWord(span) {
   $('wpEn').textContent = d.en || '(no meaning found)';
   $('wpNote').textContent = [d.base && 'from ' + d.base, d.note].filter(Boolean).join(' · ');
 }
+$('say').addEventListener('keydown', (e) => { const w = e.target.closest('.w'); if (!w || (e.key !== 'Enter' && e.key !== ' ')) return; e.preventDefault(); e.stopPropagation(); popFor === w ? hidePop() : openWord(w); });
 $('say').addEventListener('click', (e) => { const w = e.target.closest('.w'); if (!w) return; e.stopPropagation(); popFor === w ? hidePop() : openWord(w); });
 document.addEventListener('pointerdown', (e) => { if (!e.target.closest('#wpop') && !e.target.closest('.w')) hidePop(); });
 $('tap').addEventListener('pointerdown', (e) => {
@@ -907,6 +1027,8 @@ $('tap').addEventListener('pointermove', (e) => {
 });
 ['pointerup', 'pointercancel'].forEach((ev) => $('tap').addEventListener(ev, () => { clearTimeout(holdT); $('cap').style.opacity = ''; const erase = armed && paused; armed = false; unpause(); if (erase) eraseUtterance(); }));
 $('tap').oncontextmenu = (e) => e.preventDefault();
+$('tap').tabIndex = 0; // keyboard / switch control: Enter or Space = tap
+$('tap').addEventListener('keydown', (e) => { if (e.target !== $('tap') || (e.key !== 'Enter' && e.key !== ' ')) return; e.preventDefault(); $('tap').onclick(e); });
 $('tap').onclick = (e) => {
   if (e && e.target.closest && e.target.closest('.w, #wpop')) return;
   if (held) { held = false; return; }
@@ -957,7 +1079,7 @@ function barChart(el, tipEl, items, max) {
     if (i === 0 || i === n - 1 || i === Math.floor(n / 2)) s += `<text x="${x + bw / 2}" y="${H - 6}" text-anchor="middle">${esc(it.label)}</text>`;
     s += `<rect class="hit" data-i="${i}" x="${L + i * slot}" y="0" width="${slot}" height="${H}"><title>${esc(it.tip)}</title></rect>`;
   });
-  el.innerHTML = s + '</svg>';
+  el.innerHTML = s + '</svg>'; el.firstChild.setAttribute('aria-label', items.filter((it) => it.value).map((it) => it.tip).join('; ') || 'No practice yet');
   const pk = (i) => { tipEl.textContent = items[i].tip; el.querySelectorAll('.bar').forEach((b) => b.classList.toggle('dim', b.dataset.i !== String(i))); };
   el.querySelectorAll('.hit').forEach((h) => { h.onclick = () => pk(+h.dataset.i); h.onmouseenter = () => pk(+h.dataset.i); });
 }
@@ -973,30 +1095,124 @@ $('bProg').onclick = () => {
     return { label: short(start), value: c, tip: `Week of ${short(start)}: ${c} conversation${c === 1 ? '' : 's'}` }; });
   let s7 = 0, n7 = 0; for (let i = 0; i < 7; i++) { const d = new Date(now); d.setDate(d.getDate() - i); const x = day(ymd(d)); s7 += x.s; n7 += x.n; }
   $('pgAvg').textContent = n7 ? Math.round(s7 / n7) : '–'; $('pgWeek').textContent = w8[7].value;
+  const prog = LS.get('sgProgress', { days: {} }), st = SGCore.streaks(prog.days, today(), prog.best);
+  $('pgStreak').textContent = st.current; $('pgBest').textContent = st.best; $('pgLes').textContent = `${SGCore.lessonsDone(prog)}/${SGLessons.LESSONS.length}`;
   barChart($('pgScore'), $('pgScoreTip'), d14, 100);
   barChart($('pgConv'), $('pgConvTip'), w8, Math.max(4, ...w8.map((w) => w.value)));
   $('pgScoreTip').textContent = 'Tap a bar to see that day.'; $('pgConvTip').textContent = 'Tap a bar to see that week.';
 };
+// ---------- lessons: ready-made phrases, readable with no key and no internet ----------
+const ENT = () => SGPlans.entitlement(); // today: your own key, so everything is open. Pro: the server's answer.
+async function playLine(text, slow) {
+  if (!(await initAudio())) return;
+  stopVoice(); const item = await tts(text, slow).catch(() => null); if (!item) return;
+  wordPlaying = true; // so the mic doesn't take the voice for you talking
+  try { await new Promise((ok) => playItem(item, ok)); } finally { setTimeout(() => { wordPlaying = false; }, 300); }
+}
+function lessonList() {
+  const box = $('lesList'), done = LS.get('sgProgress', { days: {} }).lessons || {}; box.textContent = ''; $('lesHead').textContent = 'Lessons';
+  const intro = document.createElement('p'); intro.className = 'help'; intro.style.marginTop = '0';
+  intro.textContent = 'Short sets of everyday Mexican Spanish. Listen, repeat out loud, then practice them in a real conversation with the tutor.'; box.append(intro);
+  for (const l of SGLessons.LESSONS) {
+    const open = SGPlans.can(ENT(), 'lesson', { free: l.free }), d = done[l.id];
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'les' + (open ? '' : ' locked');
+    const t = document.createElement('b'); t.textContent = (open ? '' : '🔒 ') + l.es; t.lang = 'es';
+    const sub = document.createElement('small'); sub.textContent = `${l.title} · ${l.level} · ${l.items.length} phrases`;
+    b.append(t, sub);
+    if (d) { const k = document.createElement('small'); k.className = 'done'; k.textContent = `✓ Done${d.n > 1 ? ` ${d.n} times` : ''}${d.best != null ? ` · best score ${d.best}` : ''}`; b.append(k); }
+    b.onclick = () => (open ? lessonOpen(l) : note('This lesson comes with Spanish God Pro.'));
+    box.append(b);
+  }
+}
+function lessonOpen(l) {
+  const box = $('lesList'); box.textContent = ''; $('lesHead').textContent = l.es; $('pLes').scrollTop = 0;
+  const back = document.createElement('button'); back.type = 'button'; back.className = 'chip'; back.textContent = '‹ All lessons'; back.style.marginBottom = '10px'; back.onclick = lessonList;
+  const sub = document.createElement('p'); sub.className = 'help'; sub.style.margin = '0 0 10px'; sub.textContent = `${l.title} · ${l.level}. Tap 🔊 to hear a phrase, 🐢 to hear it slowly, and say it out loud after the voice.`;
+  box.append(back, sub);
+  for (const it of l.items) {
+    const r = document.createElement('div'); r.className = 'lrow';
+    const tx = document.createElement('div'), es = document.createElement('b'), en = document.createElement('span');
+    es.textContent = it.es; es.lang = 'es'; en.textContent = it.en; tx.append(es, en);
+    if (it.note) { const n = document.createElement('small'); n.textContent = it.note; tx.append(n); }
+    const play = document.createElement('button'); play.type = 'button'; play.textContent = '🔊'; play.setAttribute('aria-label', 'Hear: ' + it.es); play.onclick = () => playLine(it.es, false);
+    const slow = document.createElement('button'); slow.type = 'button'; slow.textContent = '🐢'; slow.setAttribute('aria-label', 'Hear slowly: ' + it.es); slow.onclick = () => playLine(it.es, true);
+    r.append(tx, play, slow); box.append(r);
+  }
+  const btns = document.createElement('div'); btns.className = 'lbtns';
+  const prac = document.createElement('button'); prac.type = 'button'; prac.className = 'main'; prac.textContent = '🗣 Practice with the tutor';
+  prac.onclick = () => {
+    if (!KEY) { note('Practicing with the tutor needs your free Gemini key (Settings ⚙). The phrases above work without it.'); return; }
+    $('pLes').classList.remove('open');
+    const name = '📚 ' + l.title; let chip = [...$('chips').children].find((c) => c.textContent === name);
+    if (SCENES[name] === undefined) SCENES[name] = 'LESSON:' + l.id;
+    if (!chip) chip = addChip(name);
+    chip.scrollIntoView({ inline: 'center', block: 'nearest' }); chip.click();
+  };
+  const fin = document.createElement('button'); fin.type = 'button'; fin.textContent = '✓ I finished this lesson';
+  fin.onclick = () => { markLesson(l.id); fin.textContent = '✓ Saved to your progress'; fin.disabled = true; };
+  const rev = document.createElement('button'); rev.type = 'button'; rev.textContent = '🔁 Add these to my review';
+  rev.onclick = () => { for (const it of l.items) addReview({ es: it.es, en: it.en, hint: it.note || '', src: 'lesson' }); rev.textContent = `🔁 Added ${l.items.length} phrases`; rev.disabled = true; };
+  btns.append(prac, fin, rev); box.append(btns);
+}
+$('bLes').onclick = () => { lessonList(); $('pLes').classList.add('open'); };
+$('bLes2').onclick = () => $('bLes').onclick();
+$('bRev').onclick = reviewStart;
+// ---------- usage this month (what your free-tier use would cost on paid Gemini) ----------
+$('bUse').onclick = () => {
+  const u = SGPlans.summary(LS.get('sgMeter', null)), money = (v) => (v < 0.995 ? (v * 100).toFixed(v < 0.1 ? 2 : 1) + '¢' : '$' + v.toFixed(2));
+  $('usMin').textContent = u.minutes.toFixed(1); $('usCalls').textContent = u.calls; $('usUsd').textContent = money(u.usd); $('usPer').textContent = u.perMinute == null ? '–' : money(u.perMinute);
+  const names = { tutor: 'Tutor', fast: 'Hearing, tap-a-word, ideas', tts: 'Voice (Sofía/Mateo)' };
+  $('usKinds').textContent = Object.entries(u.byKind).map(([k, v]) => `${names[k] || k}: ${v.calls} calls, ${money(v.usd)}`).join(' · ');
+  // Pro plans preview (no payments). Open the app once with ?pro=1 to show it.
+  const box = $('usPlans'); box.textContent = '';
+  if (LS.get('sgProPreview', false)) {
+    const t = document.createElement('table'); t.className = 'utab';
+    t.innerHTML = '<tr><th>Spanish God Pro (preview)</th><th>Price</th><th>Live min</th><th>Worst-case profit</th></tr>' + Object.entries(SGPlans.PLANS).filter(([id]) => id !== 'byok').map(([, p]) =>
+      `<tr><td>${esc(p.name)}</td><td>${p.price ? '$' + p.price + (p.period === 'year' ? '/yr' : '/mo') : 'Free'}</td><td>${p.minutes}${p.period === 'once' ? ' once' : '/mo'}</td><td>${p.price ? '$' + SGPlans.worstCaseProfit(p).toFixed(2) + '/mo' : '–'}</td></tr>`).join('');
+    const h = document.createElement('p'); h.className = 'help'; h.textContent = 'Preview only. Nothing can be bought here yet; when Pro launches, subscriptions go through the App Store and Google Play.';
+    box.append(t, h);
+  }
+  $('pUse').classList.add('open');
+};
+if (/[?&]pro=1\b/.test(location.search)) LS.set('sgProPreview', true); else if (/[?&]pro=0\b/.test(location.search)) LS.del('sgProPreview');
 // Move data: memory + progress as one copyable code (no key)
-$('bLink').onclick = () => { $('lkOut').value = 'SG1:' + btoa(unescape(encodeURIComponent(JSON.stringify({ p: profile(), g: LS.get('sgProgress', { days: {} }) })))); $('lkIn').value = ''; $('lkMsg').textContent = ''; $('pLink').classList.add('open'); };
+$('bLink').onclick = () => { $('lkOut').value = SGCore.makeTransfer(profile(), LS.get('sgProgress', { days: {} })); $('lkIn').value = ''; $('lkMsg').textContent = ''; $('pLink').classList.add('open'); };
 $('lkCopy').onclick = async () => { try { await navigator.clipboard.writeText($('lkOut').value); $('lkMsg').textContent = 'Copied. Paste it on the other phone.'; } catch { $('lkOut').select(); $('lkMsg').textContent = 'Select the text above and copy it.'; } };
 $('lkGo').onclick = () => {
   const v = $('lkIn').value.trim();
-  try { if (!v.startsWith('SG1:')) throw 0; const d = JSON.parse(decodeURIComponent(escape(atob(v.slice(4))))); LS.set('sgProfile', { ...EMPTY(), ...d.p }); if (d.g?.days) LS.set('sgProgress', d.g); $('lkMsg').textContent = 'Done. Your memory and progress are on this phone now.'; }
-  catch { $('lkMsg').textContent = 'That code doesn\'t look right. Copy the whole thing, starting with SG1:'; }
+  const d = SGCore.readTransfer(v);
+  if (!d) { $('lkMsg').textContent = 'That code doesn\'t look right. Copy the whole thing, starting with SG1:'; return; }
+  LS.set('sgProfile', d.p); if (d.g) LS.set('sgProgress', d.g); $('lkMsg').textContent = 'Done. Your memory and progress are on this phone now.';
 };
 $('bForget').onclick = () => $('ask').classList.add('open');
 $('askNo').onclick = () => $('ask').classList.remove('open');
-$('askYes').onclick = () => { $('ask').classList.remove('open'); LS.del('sgProfile'); const pend = LS.get('sgPending', {}); delete pend[SID]; LS.set('sgPending', {}); $('bMem').onclick(); };
-document.querySelectorAll('[data-close]').forEach((b) => (b.onclick = () => b.closest('.panel').classList.remove('open')));
+$('askYes').onclick = () => { $('ask').classList.remove('open'); LS.del('sgProfile'); LS.del('sgPending'); $('bMem').onclick(); }; // nothing left waiting to be learned either
+document.querySelectorAll('[data-close]').forEach((b) => { b.setAttribute('aria-label', 'Close'); b.onclick = () => b.closest('.panel').classList.remove('open'); });
+// Screen readers: each panel is a dialog named by its title; focus moves into it when it opens and back when it closes
+const panelFocus = new Map();
+document.querySelectorAll('.panel').forEach((pn) => {
+  pn.setAttribute('role', 'dialog'); if (!pn.hasAttribute('aria-label')) pn.setAttribute('aria-label', pn.querySelector('h2')?.firstChild?.textContent.trim() || 'Panel');
+  new MutationObserver(() => {
+    const open = pn.classList.contains('open');
+    if (open && !panelFocus.has(pn)) { panelFocus.set(pn, document.activeElement); pn.querySelector('[data-close]')?.focus({ preventScroll: true }); }
+    else if (!open && panelFocus.has(pn)) { const back = panelFocus.get(pn); panelFocus.delete(pn); if (back && back.isConnected && back.focus) back.focus({ preventScroll: true }); }
+  }).observe(pn, { attributes: true, attributeFilter: ['class'] });
+});
+document.addEventListener('keydown', (e) => {
+  if (e.key !== 'Escape') return;
+  if ($('ask').classList.contains('open')) return $('ask').classList.remove('open');
+  if ($('wpop').classList.contains('open')) return hidePop();
+  const top = [...document.querySelectorAll('.panel.open')].sort((a, b) => (+getComputedStyle(b).zIndex || 0) - (+getComputedStyle(a).zIndex || 0))[0];
+  if (top) top.classList.remove('open');
+});
 function addChip(name) {
-  const b = document.createElement('button'); b.className = 'chip' + (name === scene ? ' on' : ''); b.textContent = name;
-  b.onclick = async () => { scene = name; history = []; last = null; log = []; lastTarget = ''; setPron(''); SID = rid(); document.querySelectorAll('.chip').forEach((c) => c.classList.toggle('on', c === b)); stopVoice(); convo = false; startConvo(); };
-  $('chips').append(b);
+  const b = document.createElement('button'); b.type = 'button'; b.className = 'chip' + (name === scene ? ' on' : ''); b.textContent = name; b.setAttribute('aria-pressed', String(name === scene));
+  b.onclick = async () => { scene = name; history = []; last = null; log = []; lastTarget = ''; setPron(''); SID = rid(); document.querySelectorAll('#chips .chip:not(.lesbtn)').forEach((c) => { c.classList.toggle('on', c === b); c.setAttribute('aria-pressed', String(c === b)); }); stopVoice(); convo = false; startConvo(); };
+  $('chips').append(b); return b;
 }
 for (const name of Object.keys(SCENES)) addChip(name);
 for (const i of profile().interests.slice(0, 3)) { const name = i.topic.charAt(0).toUpperCase() + i.topic.slice(1); if (SCENES[name] === undefined) { SCENES[name] = 'TOPIC:' + i.topic; addChip(name); } }
-keyStatus(false);
+keyStatus(false); badge(); reviewChip();
 
 // ---------- the wave: follows your voice while listening and the tutor's voice while speaking ----------
 const cv = $('wave'), cx = cv.getContext('2d'), tmp = new Uint8Array(512); let amp = 2, t = 0;
@@ -1008,7 +1224,7 @@ const cv = $('wave'), cx = cv.getContext('2d'), tmp = new Uint8Array(512); let a
   let outLvl = 0;
   if (state === 'speaking') { if (playing && playing.speech) outLvl = 0.35 + 0.25 * Math.sin(t * 3.1) * Math.sin(t * 1.7); else if (outAn) { outAn.getByteTimeDomainData(tmp); let s = 0; for (const v of tmp) s += (v - 128) ** 2; outLvl = Math.min(1, Math.sqrt(s / tmp.length) / 30); } }
   const target = paused ? 1.5 : { idle: 1.5, listening: 3 + micLevel * 30, hearing: 6 + micLevel * 40, thinking: 6, speaking: 8 + outLvl * 40 }[state];
-  amp += (target - amp) * 0.15; t += state === 'thinking' ? 0.025 : 0.06;
+  if (RM.matches) { amp = Math.min(target, 3); } else { amp += (target - amp) * 0.15; t += state === 'thinking' ? 0.025 : 0.06; } // reduce motion: an almost still line
   for (let k = 0; k < 5; k++) {
     cx.beginPath();
     for (let x = 0; x <= w; x += 3) { const u = (x / w - 0.5) * 2, env = Math.exp(-u * u * 7); const y = h / 2 + Math.sin(x * 0.02 * (1 + k * 0.22) + t * (1 + k * 0.35) + k * 1.3) * amp * env * (1 - k * 0.15); x ? cx.lineTo(x, y) : cx.moveTo(x, y); }
