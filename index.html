@@ -308,11 +308,13 @@ const unb64 = (s) => { const b = atob(s), u = new Uint8Array(b.length); for (let
 // ---------- key ----------
 // Access: the live tutor runs on a Gemini key. Family get it through a private link (…/#k=KEY): the part after # never
 // reaches any server and is never in the code on GitHub. Later, a paid "Pro" plan can unlock the tutor through a server instead.
-const keyFrom = (s) => { s = String(s || '').trim(); const m = s.match(/[#&?]k=([\w-]{20,200})/); return m ? m[1] : s; };
-const accessLink = () => location.origin + location.pathname + '#k=' + KEY;
+// Accepts the key alone or the whole access link; ignores spaces/line breaks from copying. Google keys can contain . _ - and more.
+const KEYOK = /^[\w.~+\/=-]{20,400}$/;
+const keyFrom = (s) => { s = String(s || '').replace(/\s+/g, ''); const m = s.match(/[#&?]k=([^&#]+)/); if (m) { try { return decodeURIComponent(m[1]); } catch { return m[1]; } } return s.replace(/^["'`]|["'`]$/g, '').replace(/^(api[_-]?key|key)[:=]/i, ''); };
+const accessLink = () => location.origin + location.pathname + '#k=' + encodeURIComponent(KEY);
 function useKey(k) { LS.del('sgOutTill'); KEY = k; if (k) LS.set('sgKey', k); else LS.del('sgKey'); MODELS = null; dead.clear(); for (const m in pausedTill) delete pausedTill[m]; LS.del('sgModels'); }
 function keyFromLink() {
-  const k = keyFrom(location.hash); if (!/k=/.test(location.hash) || !/^[\w-]{20,200}$/.test(k)) return;
+  const k = keyFrom(location.hash); if (!/k=/.test(location.hash) || !KEYOK.test(k)) return;
   useKey(k); try { window.history.replaceState(null, '', location.pathname + location.search); } catch {}
   setTimeout(() => { note('Live tutor unlocked on this phone ✓  iPhone tip: after Add to Home Screen, open ⚙ in the app and paste this same link once more.'); if (typeof keyStatus === 'function') keyStatus(false); if (!convo) { show('¡Listo!', 'The live tutor is on. Tap the middle of the screen and start talking.'); setState('idle'); } }, 300);
 }
@@ -329,7 +331,7 @@ async function keyStatus(check) {
 }
 $('bKey').onclick = async () => {
   const k = keyFrom($('gKey').value); $('gKey').value = '';
-  if (k && !/^[\w-]{20,200}$/.test(k)) { $('keyState').textContent = 'that doesn\'t look like an access link or key'; return; }
+  if (k && !KEYOK.test(k)) { $('keyState').textContent = 'that doesn\'t look like an access link or key'; return; }
   useKey(k);
   await keyStatus(true); if (k) { note('Live tutor unlocked. Tap Test voice.'); if (!convo) { show('¡Listo!', 'Ready. Close Settings and tap the middle of the screen to talk.'); setState('idle'); } }
 };
