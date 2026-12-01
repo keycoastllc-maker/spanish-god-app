@@ -108,6 +108,27 @@ body.noCap #say,body.noCap #heard{visibility:hidden} body.noEn #en{display:none}
 .keybox button{font-size:15px;padding:8px 14px;border-radius:10px;border:1px solid var(--ink);background:var(--ink);color:#fff}
 #keyState{font-size:13px;color:var(--soft);margin-left:6px}
 .keybox ol{padding-left:20px;margin:10px 0 0} .keybox li{margin:3px 0} .keybox a{color:#2563eb}
+.keybox details{margin-top:10px} .keybox summary{font-size:13px;color:#2563eb;cursor:pointer}
+/* ---------- Lessons (free, no AI) ---------- */
+#pLes{z-index:6;background:rgb(247,248,250)}
+.lcard{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:0 0 8px;font:inherit;color:var(--ink)}
+.lcard .li{font-size:24px;flex:none} .lcard .lt{flex:1} .lcard b{display:block;font-size:16px;font-weight:600} .lcard small{color:var(--soft);font-size:13px}
+.lcard .ls{flex:none;font-size:15px;color:#eab308;letter-spacing:1px} .lcard.next{border-color:var(--ink)}
+.lcard .tag{font-size:11px;background:var(--ink);color:#fff;border-radius:999px;padding:2px 8px;margin-left:6px;vertical-align:middle}
+.lintro{font-size:14px;color:var(--soft);margin:0 0 12px}
+.lbar{height:6px;background:#e3e6ea;border-radius:999px;overflow:hidden;margin:2px 0 18px} .lbar i{display:block;height:100%;width:0;background:#22c55e;transition:width .3s}
+.lq{text-align:center} .lq small{display:block;font-size:13px;color:var(--soft);letter-spacing:.04em}
+.lq b{display:block;font-size:26px;line-height:1.3;font-weight:600;margin:6px 0 4px}
+.lhint{text-align:center;font-size:15px;color:#2563eb;min-height:22px}
+.lans{text-align:center;font-size:22px;line-height:1.35;margin:14px 0 4px;min-height:30px} .lans:empty{display:none}
+.lmsg{text-align:center;font-size:15px;min-height:22px;margin:6px 0} .lmsg.ok{color:#15803d;font-weight:600} .lmsg.no{color:#b45309}
+.lheard{text-align:center;font-size:13px;color:var(--soft);min-height:18px}
+.ltip{font-size:14px;background:rgba(255,247,214,.9);border-radius:12px;padding:8px 12px;margin:8px auto;max-width:26em;text-align:center} .ltip:empty{display:none}
+.lbtns{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:14px}
+.lbtns button{border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:999px;padding:10px 16px;font-size:15px}
+.lbtns .lbig{background:var(--ink);border-color:var(--ink);color:#fff;font-weight:600;padding:14px 26px;font-size:17px}
+.lbtns .lbig.rec{background:#dc2626;border-color:#dc2626}
+.ldone{text-align:center;padding-top:30px} .ldone .stars{font-size:44px;color:#eab308;letter-spacing:4px} .ldone p{font-size:17px}
 </style>
 </head>
 <body>
@@ -152,11 +173,29 @@ body.noCap #say,body.noCap #heard{visibility:hidden} body.noEn #en{display:none}
 <div id="wpop" role="dialog" aria-live="polite"><b id="wpW"></b><span id="wpEn"></span><small id="wpNote"></small><button type="button" id="wpSay">🔊 Hear it slowly</button></div>
 <div id="ask" role="dialog" aria-modal="true"><div class="askbox"><p>Erase everything the tutor remembers about you?</p>
   <div class="askbtns"><button type="button" id="askNo">Cancel</button><button type="button" id="askYes" class="danger">Delete</button></div></div></div>
+<div class="panel" id="pLes"><h2><span id="lesTitle">Lessons</span> <button class="icon" id="lesClose" aria-label="Close">✕</button></h2>
+  <div id="lesList"></div>
+  <div id="lesDrill" style="display:none">
+    <div class="lbar"><i id="lesBar"></i></div>
+    <div class="lq"><small>HOW WOULD YOU SAY</small><b id="lesQ"></b></div>
+    <div class="lhint" id="lesHint"></div>
+    <div class="lans" id="lesA"></div>
+    <div class="lmsg" id="lesMsg"></div>
+    <div class="lheard" id="lesHeard"></div>
+    <div class="ltip" id="lesTip"></div>
+    <div class="lbtns" id="lesAsk"><button type="button" id="lesMic" class="lbig">🎤 Say it</button><button type="button" id="lesHintB">💡 Hint</button><button type="button" id="lesShow">Show answer</button></div>
+    <div class="lbtns" id="lesSelf" style="display:none"><button type="button" id="lesGot" class="lbig">✓ I got it</button><button type="button" id="lesNot">✗ Not yet</button><button type="button" id="lesHear1">🔊 Hear it</button></div>
+    <div class="lbtns" id="lesAfter" style="display:none"><button type="button" id="lesNext" class="lbig">Next →</button><button type="button" id="lesAgain">↻ Try again</button><button type="button" id="lesHear">🔊 Hear it</button><button type="button" id="lesSlow">🐢 Slower</button></div>
+  </div>
+  <div id="lesDone" class="ldone" style="display:none"></div>
+</div>
 <div class="panel set" id="pSet"><h2>Settings <button class="icon" data-close>✕</button></h2>
   <div class="keybox" id="keyBox">
-    <b>Gemini key</b> <span id="keyState">not set</span>
-    <div style="display:flex;gap:8px;margin-top:8px"><input type="password" id="gKey" placeholder="paste key" autocomplete="off" autocapitalize="off" spellcheck="false"><button type="button" id="bKey">Save</button></div>
-    <ol class="help" id="keyHow"><li>Open <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a> and sign in with Google.</li><li>Tap <b>Create API key</b>, then copy it.</li><li>Paste it above and tap Save. Free; no card needed.</li></ol>
+    <b>Live tutor access</b> <span id="keyState">not set</span>
+    <div style="display:flex;gap:8px;margin-top:8px"><input type="password" id="gKey" placeholder="paste access link or key" autocomplete="off" autocapitalize="off" spellcheck="false"><button type="button" id="bKey">Save</button></div>
+    <p class="help" id="keyWhy" style="margin:8px 0 0">Lessons are free and work without this. The live talking tutor needs an access link (ask whoever shared the app) or your own free Gemini key.</p>
+    <details id="keyHow"><summary>Make your own free key</summary><ol class="help"><li>Open <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a> and sign in with Google.</li><li>Tap <b>Create API key</b>, then copy it.</li><li>Paste it above and tap Save. Free; no card needed.</li></ol></details>
+    <div id="shareBox" style="display:none;margin-top:10px"><button type="button" id="bShare" class="chip">👪 Share live tutor with family</button><small id="shareMsg" style="display:block;margin-top:6px;color:var(--soft);font-size:12px"></small></div>
   </div>
   <label>Tutor voice <select id="sVoiceType"><option value="woman">Woman (Sofía)</option><option value="man">Man (Mateo)</option></select></label>
   <label>Interrupt it by talking <input type="checkbox" id="sBarge"></label>
@@ -171,7 +210,7 @@ body.noCap #say,body.noCap #heard{visibility:hidden} body.noEn #en{display:none}
   <label>What the tutor remembers about me <button type="button" id="bMem">🧠 See</button></label>
   <label>My progress <button type="button" id="bProg">📈 See</button></label>
   <label>Move my data to another phone <button type="button" id="bLink">🔗 Move</button></label>
-  <div class="help">Everything runs on Google Gemini's free tier with your key: the tutor, hearing you, and the Sofía/Mateo voices. No PC needed. Nothing is charged unless you add billing to your Google account yourself. If the free daily voice allowance runs out, the phone's own Spanish voice takes over until it resets (midnight Pacific). Sentences it has already said are saved on the phone and replay free. Free-tier data may be used by Google to improve its products.<br><br>If the tutor cuts itself off when its voice comes out of the speaker, turn off "Interrupt it by talking" or use earbuds. Tap = start / cut in / "I'm done". Hold = pause until you let go. Hold and slide left = erase what you just said. ❚❚ Pause = mic off until you tap again.</div>
+  <div class="help">📘 Lessons are free and need no access: the phone listens and speaks. The live tutor (hearing you, talking back, the Sofía/Mateo voices) runs on Google Gemini's free tier with the access link or key above. No PC needed. Nothing is charged unless you add billing to your Google account yourself. If the free daily voice allowance runs out, the phone's own Spanish voice takes over until it resets (midnight Pacific). Sentences it has already said are saved on the phone and replay free. Free-tier data may be used by Google to improve its products.<br><br>If the tutor cuts itself off when its voice comes out of the speaker, turn off "Interrupt it by talking" or use earbuds. Tap = start / cut in / "I'm done". Hold = pause until you let go. Hold and slide left = erase what you just said. ❚❚ Pause = mic off until you tap again.</div>
 </div>
 <script>
 {
@@ -267,22 +306,38 @@ const b64 = (buf) => { const u = new Uint8Array(buf); let s = ''; for (let i = 0
 const unb64 = (s) => { const b = atob(s), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u.buffer; };
 
 // ---------- key ----------
+// Access: the live tutor runs on a Gemini key. Family get it through a private link (…/#k=KEY): the part after # never
+// reaches any server and is never in the code on GitHub. Later, a paid "Pro" plan can unlock the tutor through a server instead.
+const keyFrom = (s) => { s = String(s || '').trim(); const m = s.match(/[#&?]k=([\w-]{20,200})/); return m ? m[1] : s; };
+const accessLink = () => location.origin + location.pathname + '#k=' + KEY;
+function useKey(k) { KEY = k; if (k) LS.set('sgKey', k); else LS.del('sgKey'); MODELS = null; dead.clear(); for (const m in pausedTill) delete pausedTill[m]; LS.del('sgModels'); }
+function keyFromLink() {
+  const k = keyFrom(location.hash); if (!/k=/.test(location.hash) || !/^[\w-]{20,200}$/.test(k)) return;
+  useKey(k); try { window.history.replaceState(null, '', location.pathname + location.search); } catch {}
+  setTimeout(() => { note('Live tutor unlocked on this phone ✓  iPhone tip: after Add to Home Screen, open ⚙ in the app and paste this same link once more.'); if (typeof keyStatus === 'function') keyStatus(false); if (!convo) { show('¡Listo!', 'The live tutor is on. Tap the middle of the screen and start talking.'); setState('idle'); } }, 300);
+}
+keyFromLink(); window.addEventListener('hashchange', keyFromLink);
 async function keyStatus(check) {
-  $('dot').className = KEY ? 'on' : ''; $('dot').title = KEY ? 'Gemini key saved' : 'No Gemini key yet';
-  $('keyState').textContent = KEY ? 'saved ✓' : 'not set'; $('gKey').placeholder = KEY ? 'paste to change' : 'paste key';
-  $('keyHow').style.display = KEY ? 'none' : '';
-  if (!KEY) { if (!convo) { show('Hola 👋', 'First, paste your free Gemini key: tap ⚙ Settings.'); } return; }
+  $('dot').className = KEY ? 'on' : ''; $('dot').title = KEY ? 'Live tutor on' : 'Free lessons (live tutor locked)';
+  $('keyState').textContent = KEY ? 'on ✓' : 'not set'; $('gKey').placeholder = KEY ? 'paste to change' : 'paste access link or key';
+  $('keyHow').style.display = KEY ? 'none' : ''; $('keyWhy').style.display = KEY ? 'none' : ''; $('shareBox').style.display = KEY ? '' : 'none';
+  if (!KEY) { if (!convo) { show('Hola 👋', 'Free lessons are ready: tap 📘 Lessons above, or anywhere here. The live talking tutor needs an access link (⚙ Settings).'); setState('idle', 'Tap to start a lesson'); } return; }
   if (check) {
     try { const r = await fetch(`${G}models?pageSize=1`, { headers: { 'x-goog-api-key': KEY }, signal: AbortSignal.timeout(8000) }); $('keyState').textContent = r.ok ? 'works ✓' : r.status === 400 || r.status === 403 ? 'rejected ✗ (copy it again)' : 'saved ✓'; }
     catch { $('keyState').textContent = 'saved ✓ (offline, not checked)'; }
   }
 }
 $('bKey').onclick = async () => {
-  const k = $('gKey').value.trim(); $('gKey').value = '';
-  if (k && !/^[\w-]{20,200}$/.test(k)) { $('keyState').textContent = 'that doesn\'t look like a key'; return; }
-  KEY = k; if (k) LS.set('sgKey', k); else LS.del('sgKey');
-  MODELS = null; dead.clear(); for (const m in pausedTill) delete pausedTill[m]; LS.del('sgModels');
-  await keyStatus(true); if (k) { note('Gemini key saved. Tap Test voice.'); if (!convo) show('¡Listo!', 'Ready. Close Settings and tap the middle of the screen to start.'); }
+  const k = keyFrom($('gKey').value); $('gKey').value = '';
+  if (k && !/^[\w-]{20,200}$/.test(k)) { $('keyState').textContent = 'that doesn\'t look like an access link or key'; return; }
+  useKey(k);
+  await keyStatus(true); if (k) { note('Live tutor unlocked. Tap Test voice.'); if (!convo) { show('¡Listo!', 'Ready. Close Settings and tap the middle of the screen to talk.'); setState('idle'); } }
+};
+$('bShare').onclick = async () => {
+  const link = accessLink(), text = 'Spanish God: tap this link to open the app with the live tutor turned on. Keep it in the family, it uses my account. iPhone: Share → Add to Home Screen, then open ⚙ in the app and paste this link once more.';
+  try { if (navigator.share) { await navigator.share({ title: 'Spanish God', text, url: link }); $('shareMsg').textContent = 'Shared.'; return; } } catch (e) { if (e.name === 'AbortError') return; }
+  try { await navigator.clipboard.writeText(link); $('shareMsg').textContent = 'Link copied. Text it to family only: anyone with it uses your free allowance.'; }
+  catch { $('shareMsg').textContent = link; }
 };
 
 // ---------- saved voice clips (IndexedDB): a sentence said once replays free ----------
@@ -361,10 +416,14 @@ const looksSpanish = (s) => /[áéíóúñ¿¡]|\b(yo|es|el|la|los|las|que|de|y|
 
 // ---------- audio: one AudioContext for mic + voice (created on a tap, as phones require) ----------
 let ac = null, stream = null, proc = null, out = null, outAn = null, micLevel = 0;
-async function initAudio() {
+// Speaker only (no microphone): used by Lessons; must run from a tap the first time
+function ensureAc() {
   if (!ac) { ac = new (window.AudioContext || window.webkitAudioContext)(); out = ac.createGain(); outAn = ac.createAnalyser(); outAn.fftSize = 512; out.connect(outAn); outAn.connect(ac.destination); }
   if (ac.state !== 'running') ac.resume();
   try { if (!sysUnlocked) { sysUnlocked = true; const u = new SpeechSynthesisUtterance(' '); u.volume = 0; speechSynthesis.speak(u); } } catch {} // iPhone: the phone voice must first be used from a tap
+}
+async function initAudio() {
+  ensureAc();
   if (stream) return true;
   if (!navigator.mediaDevices?.getUserMedia) { note('This browser can\'t use the microphone.'); return false; }
   try { stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1 } }); }
@@ -838,7 +897,7 @@ async function talk(text, nudge = false) {
 }
 function offline() { const [es, en] = OFF[offIdx++ % OFF.length]; last = { reply: es }; show('Say after me: ' + es, en); log.push({ role: 'tutor', text: es, extra: en }); sayLocal(es); }
 async function startConvo() {
-  note(''); if (!KEY) { $('pSet').classList.add('open'); note('Paste your free Gemini key first.'); return; }
+  note(''); if (!KEY) { openLessons(); return; }
   if (!(await initAudio())) return;
   convo = true;
   if (last) return listen();
@@ -989,6 +1048,242 @@ $('bForget').onclick = () => $('ask').classList.add('open');
 $('askNo').onclick = () => $('ask').classList.remove('open');
 $('askYes').onclick = () => { $('ask').classList.remove('open'); LS.del('sgProfile'); const pend = LS.get('sgPending', {}); delete pend[SID]; LS.set('sgPending', {}); $('bMem').onclick(); };
 document.querySelectorAll('[data-close]').forEach((b) => (b.onclick = () => b.closest('.panel').classList.remove('open')));
+// ================= Lessons: a free speaking course that needs no AI =================
+// Each line: English | Spanish (other right answers after " / ") | optional tip. The phone's own speech recognition checks
+// the answer and the phone's Spanish voice says it (Sofía/Mateo instead when the live tutor is on).
+const LESSONS = [
+  { id: 'meet', icon: '👋', name: 'Meeting people', items: `
+What's your name? | ¿Cómo te llamas? | "llamarse" = to call yourself: me llamo, te llamas
+My name is Ana. | Me llamo Ana.
+Nice to meet you. | Mucho gusto. / Encantado. / Encantada.
+Where are you from? | ¿De dónde eres? | Where you're FROM never changes, so it's "ser": eres
+I'm from Florida. | Soy de Florida.
+I live in Miami. | Vivo en Miami.
+I'm learning Spanish. | Estoy aprendiendo español. | -ando / -iendo = -ing
+I don't understand. | No entiendo. | "no" goes right before the verb
+Can you repeat? | ¿Puedes repetir?
+More slowly, please. | Más despacio, por favor.` },
+  { id: 'cog', icon: '🔑', name: 'Words you already know', items: `
+It's important. | Es importante. | English -ant / -ent → Spanish -ante / -ente
+It's possible. | Es posible. | -ible and -able stay the same
+It's not normal. | No es normal. | -al words are usually the same: normal, natural, general
+It's very interesting. | Es muy interesante.
+It's not necessary. | No es necesario. | -ary → -ario
+It's different. | Es diferente.
+The situation is complicated. | La situación es complicada. | -tion → -ción, and those are always "la"
+It's a good idea. | Es una buena idea.
+The city is very big. | La ciudad es muy grande. | -ity → -idad (city → ciudad), always "la"
+I'm sure. | Estoy seguro. / Estoy segura.` },
+  { id: 'want', icon: '💭', name: 'I want · quiero', items: `
+I want. | Quiero. | The ending -o means "I", so you don't need "yo"
+I want to eat. | Quiero comer. | After quiero, the next verb stays in its basic -ar/-er/-ir form
+I want to speak Spanish. | Quiero hablar español.
+I don't want to go. | No quiero ir.
+Do you want to eat? | ¿Quieres comer? | -es on the end means "you"
+What do you want? | ¿Qué quieres?
+I want a coffee. | Quiero un café.
+I want to see it. | Quiero verlo. / Lo quiero ver. | "it" can stick onto the end: verlo
+I want to learn. | Quiero aprender.
+We want to go. | Queremos ir. | No "ie" for we: queremos` },
+  { id: 'can', icon: '💪', name: 'I can · I have to', items: `
+I can. | Puedo.
+I can't go. | No puedo ir.
+Can you help me? | ¿Me puedes ayudar? / ¿Puedes ayudarme?
+I have to work. | Tengo que trabajar. | tengo que + verb = I have to
+I have to go. | Tengo que irme. / Tengo que ir. / Me tengo que ir.
+Do you have to work today? | ¿Tienes que trabajar hoy?
+I need to rest. | Necesito descansar.
+I can do it. | Puedo hacerlo. / Lo puedo hacer.
+We have to eat. | Tenemos que comer.
+I need to sleep. | Necesito dormir.` },
+  { id: 'going', icon: '🚀', name: 'I\'m going to · voy a', items: `
+I'm going to eat. | Voy a comer. | voy a + verb = the easy future
+I'm going to the beach. | Voy a la playa.
+I'm going to the gym. | Voy al gimnasio. | a + el = al
+Are you going to come? | ¿Vas a venir?
+I'm not going to work tomorrow. | No voy a trabajar mañana.
+What are you going to do? | ¿Qué vas a hacer?
+We're going to see a movie. | Vamos a ver una película.
+Let's go! | ¡Vamos!
+I'm going to buy it. | Voy a comprarlo. / Lo voy a comprar.
+She's going to call. | Va a llamar. / Ella va a llamar.` },
+  { id: 'serestar', icon: '⚖️', name: 'Ser and estar', items: `
+How are you? | ¿Cómo estás? | estar = how something is right now
+I'm tired. | Estoy cansado. / Estoy cansada.
+I'm ready. | Estoy listo. / Estoy lista.
+I'm at home. | Estoy en casa. | Where something is → estar
+Where are you? | ¿Dónde estás?
+He's my brother. | Es mi hermano. | ser = what something IS
+It's my house. | Es mi casa.
+She's very nice. | Es muy simpática. / Ella es muy simpática. / Es muy amable.
+The food is cold. | La comida está fría. | Cold right now → estar
+I'm a student. | Soy estudiante. | Jobs use ser, and no "un/una"` },
+  { id: 'like', icon: '❤️', name: 'I like · me gusta', items: `
+I like coffee. | Me gusta el café. | Literally "coffee pleases me"
+I like dogs. | Me gustan los perros. | More than one thing → gustan
+Do you like to dance? | ¿Te gusta bailar?
+I don't like to wait. | No me gusta esperar.
+I love music. | Me encanta la música.
+We like tacos. | Nos gustan los tacos.
+He likes to read. | Le gusta leer.
+My head hurts. | Me duele la cabeza. | doler works like gustar: it hurts me
+What do you think? | ¿Qué te parece? / ¿Qué piensas?
+I like it. | Me gusta.` },
+  { id: 'past', icon: '⏮️', name: 'What I did · the past', items: `
+I went. | Fui.
+I went to the park. | Fui al parque.
+Yesterday I ate tacos. | Ayer comí tacos. | -ar → -é, -er/-ir → -í for "I did"
+I spoke with my mom. | Hablé con mi mamá.
+Did you see the movie? | ¿Viste la película?
+We went to the beach. | Fuimos a la playa.
+I didn't sleep well. | No dormí bien.
+What did you do yesterday? | ¿Qué hiciste ayer?
+I bought a shirt. | Compré una camisa.
+I already ate. | Ya comí.` },
+  { id: 'food', icon: '🌮', name: 'At a restaurant', items: `
+A table for two, please. | Una mesa para dos, por favor.
+The menu, please. | El menú, por favor. / La carta, por favor.
+I'd like some tacos. | Quisiera unos tacos. / Quiero unos tacos. | quisiera = a polite "I'd like"
+A water without ice. | Un agua sin hielo.
+What do you recommend? | ¿Qué me recomienda? / ¿Qué recomienda? / ¿Qué me recomiendas?
+It's delicious. | Está delicioso. / Está muy rico. / Está riquísimo.
+Is it spicy? | ¿Pica? / ¿Es picante? / ¿Está picante?
+Without onion, please. | Sin cebolla, por favor.
+The check, please. | La cuenta, por favor.
+Thank you very much. | Muchas gracias.` },
+  { id: 'around', icon: '🧭', name: 'Getting around', items: `
+Where is the bathroom? | ¿Dónde está el baño?
+How do I get to downtown? | ¿Cómo llego al centro?
+Is it far? | ¿Está lejos?
+It's close. | Está cerca.
+To the right. | A la derecha.
+To the left. | A la izquierda.
+Straight ahead. | Todo derecho. / Derecho. / Todo recto.
+How much is it? | ¿Cuánto cuesta? / ¿Cuánto es?
+I have a reservation. | Tengo una reservación. / Tengo una reserva.
+At what time? | ¿A qué hora?` },
+  { id: 'natural', icon: '✨', name: 'Sound natural', items: `
+I just ate. | Acabo de comer. | acabo de + verb = I just did
+I feel like going out. | Tengo ganas de salir.
+That's why I'm tired. | Por eso estoy cansado. / Por eso estoy cansada.
+It's worth it. | Vale la pena.
+I hope so! | ¡Ojalá!
+I keep working. | Sigo trabajando.
+Before eating. | Antes de comer. | After de, para, sin… use the basic verb form
+Thanks for coming. | Gracias por venir.
+I remember. | Me acuerdo. / Recuerdo.
+I think so. | Creo que sí.` },
+].map((l) => ({ ...l, items: l.items.trim().split('\n').map((s) => { const [en, es, tip] = s.split('|').map((x) => (x || '').trim()); return { en, answers: es.split(' / ').map((x) => x.trim()), tip: tip || '' }; }) }));
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+let LZ = null; // the lesson in progress
+const lesStore = () => LS.get('sgLessons', {});
+const missed = () => LS.get('sgMissed', []);
+function matchScore(target, said) {
+  const t = words(target).filter((w) => !/^(yo|tu|el|ella)$/.test(w) || words(said).includes(w)), pool = words(said); let ok = 0;
+  for (const w of t) { const i = pool.indexOf(w); if (i >= 0) { pool.splice(i, 1); ok++; } }
+  return t.length ? Math.round((ok / t.length) * 100 - Math.max(0, pool.length - 2) * 8) : 0;
+}
+function best(item, alts) { let b = { score: -1, answer: item.answers[0], said: alts[0] || '' }; for (const a of item.answers) for (const s of alts) { const sc = matchScore(a, s); if (sc > b.score) b = { score: sc, answer: a, said: s }; } return b; }
+async function lesSay(text, slow) { ensureAc(); stopVoice(); const t = token; const item = await tts(text, slow).catch(() => null); if (item && t === token) playItem(item, () => { playing = null; }); }
+function lesView(v) { $('lesList').style.display = v === 'list' ? '' : 'none'; $('lesDrill').style.display = v === 'drill' ? '' : 'none'; $('lesDone').style.display = v === 'done' ? '' : 'none'; }
+function openLessons() {
+  if (convo) endConvo();
+  stopRec(); LZ = null; lesView('list'); $('lesTitle').textContent = 'Lessons';
+  const st = lesStore(), box = $('lesList'); box.textContent = '';
+  const intro = document.createElement('p'); intro.className = 'lintro';
+  intro.textContent = (KEY ? 'Short speaking drills to build your Spanish piece by piece. The live tutor is on: close this and tap the screen to talk.' : 'Free speaking drills to build your Spanish piece by piece. Say each line out loud; the phone listens and checks it.') + (SR ? '' : ' (This browser can\'t listen, so you\'ll check yourself.)');
+  box.append(intro);
+  const nextId = (LESSONS.find((l) => !st[l.id]) || {}).id;
+  const card = (icon, name, sub, stars, onclick, isNext) => {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'lcard' + (isNext ? ' next' : '');
+    b.innerHTML = `<span class="li">${icon}</span><span class="lt"><b>${esc(name)}${isNext ? '<span class="tag">Start here</span>' : ''}</b><small>${esc(sub)}</small></span><span class="ls">${'★'.repeat(stars)}<span style="color:#d6dae0">${'★'.repeat(3 - stars)}</span></span>`;
+    b.onclick = onclick; box.append(b);
+  };
+  const ms = missed();
+  if (ms.length) card('🔁', 'Review my misses', `${ms.length} phrase${ms.length === 1 ? '' : 's'} to practice again`, 0, () => startLesson({ id: 'review', icon: '🔁', name: 'Review', items: ms.slice(0, 12) }), false);
+  LESSONS.forEach((l, i) => card(l.icon, `${i + 1}. ${l.name}`, `${l.items.length} phrases${st[l.id] ? ' · best ' + st[l.id].best + '%' : ''}`, st[l.id]?.stars || 0, () => startLesson(l), l.id === nextId));
+  $('pLes').classList.add('open'); $('pLes').scrollTop = 0;
+}
+function startLesson(l) {
+  ensureAc(); SID = rid();
+  LZ = { l, queue: l.items.map((x) => ({ ...x })), i: 0, total: l.items.length, first: 0, seen: new Set() };
+  $('lesTitle').textContent = l.icon + ' ' + l.name; lesView('drill'); showItem();
+}
+function showItem() {
+  stopRec(); const z = LZ; z.cur = z.queue[z.i]; z.tries = 0; z.hint = 0;
+  $('lesBar').style.width = Math.round((z.i / z.queue.length) * 100) + '%';
+  $('lesQ').textContent = z.cur.en; $('lesHint').textContent = ''; $('lesA').textContent = ''; $('lesMsg').textContent = ''; $('lesMsg').className = 'lmsg'; $('lesHeard').textContent = ''; $('lesTip').textContent = '';
+  $('lesAsk').style.display = ''; $('lesSelf').style.display = 'none'; $('lesAfter').style.display = 'none';
+  $('lesMic').style.display = SR ? '' : 'none'; $('lesShow').textContent = SR ? 'Show answer' : 'Say it out loud, then show answer';
+  $('lesMic').textContent = '🎤 Say it'; $('lesMic').classList.remove('rec');
+}
+let rec = null;
+function stopRec() { if (rec) { const r = rec; rec = null; try { r.abort(); } catch {} } $('lesMic').textContent = '🎤 Say it'; $('lesMic').classList.remove('rec'); }
+$('lesMic').onclick = () => {
+  if (rec) { try { rec.stop(); } catch {} return; }
+  ensureAc(); stopVoice();
+  const r = new SR(); rec = r; r.lang = 'es-MX'; r.interimResults = true; r.maxAlternatives = 5; r.continuous = false;
+  let finalAlts = null, interim = '';
+  $('lesMic').textContent = '● Listening… tap when done'; $('lesMic').classList.add('rec'); $('lesMsg').textContent = ''; $('lesHeard').textContent = '';
+  r.onresult = (e) => { const res = e.results[e.results.length - 1]; interim = res[0].transcript; $('lesHeard').textContent = interim; if (res.isFinal) finalAlts = Array.from(res, (a) => a.transcript); };
+  r.onerror = (e) => { if (rec !== r) return; rec = null; stopRec(); $('lesMsg').className = 'lmsg no';
+    $('lesMsg').textContent = e.error === 'not-allowed' || e.error === 'service-not-allowed' ? 'The microphone is blocked. Allow it in the phone\'s settings, or say it out loud and tap Show answer.' : e.error === 'no-speech' ? 'I didn\'t hear anything. Tap 🎤 and try again.' : 'Couldn\'t listen just now. Try again, or tap Show answer.'; };
+  r.onend = () => { if (rec !== r) return; rec = null; stopRec(); const alts = finalAlts || (interim ? [interim] : null); if (alts) grade(alts); else if (!$('lesMsg').textContent) { $('lesMsg').className = 'lmsg no'; $('lesMsg').textContent = 'I didn\'t catch that. Tap 🎤 and try again.'; } };
+  try { r.start(); } catch { rec = null; stopRec(); }
+};
+function grade(alts) {
+  const z = LZ; if (!z) return; const b = best(z.cur, alts.filter(Boolean)), right = b.score >= 80;
+  $('lesHeard').textContent = 'I heard: "' + b.said + '"';
+  $('lesA').innerHTML = pronCheck(b.answer, b.said).replace(/^<small>.*?<\/small>/, '');
+  recordProgress(b.said, Math.max(0, Math.min(100, b.score)));
+  if (right) { finish(true); return; }
+  z.tries++; $('lesMsg').className = 'lmsg no'; $('lesMsg').textContent = z.tries === 1 ? 'Almost! Listen, then try again.' : 'Here\'s how it goes. Listen, try once more, or move on.';
+  $('lesTip').textContent = z.cur.tip ? '💡 ' + z.cur.tip : '';
+  $('lesAsk').style.display = 'none'; $('lesAfter').style.display = ''; $('lesAgain').style.display = ''; $('lesAgain').className = 'lbig'; $('lesNext').className = ''; $('lesAfter').prepend($('lesAgain')); $('lesNext').textContent = 'Skip →';
+  lesSay(b.answer);
+}
+function finish(right) {
+  const z = LZ, key = z.cur.en;
+  if (right) {
+    if (!z.tries && !z.seen.has(key)) z.first++;
+    $('lesMsg').className = 'lmsg ok'; $('lesMsg').textContent = ['¡Muy bien!', '¡Perfecto!', '¡Excelente!', '¡Eso es!', '¡Bien hecho!'][Math.floor(Math.random() * 5)];
+    LS.set('sgMissed', missed().filter((m) => m.en !== key));
+    if (z.cur.tip && z.tries) $('lesTip').textContent = '💡 ' + z.cur.tip;
+    $('lesAsk').style.display = 'none'; $('lesSelf').style.display = 'none'; $('lesAfter').style.display = ''; $('lesAgain').style.display = 'none'; $('lesNext').className = 'lbig'; $('lesNext').textContent = 'Next →'; $('lesAfter').prepend($('lesNext'));
+    lesSay($('lesA').textContent || z.cur.answers[0]);
+  } else miss();
+  z.seen.add(key);
+}
+function miss() {
+  const z = LZ, c = z.cur;
+  if (!z.queue.slice(z.i + 1).some((q) => q.en === c.en) && !c.again) z.queue.push({ ...c, again: true }); // comes back at the end of this lesson
+  const ms = missed().filter((m) => m.en !== c.en); ms.unshift({ en: c.en, answers: c.answers, tip: c.tip }); LS.set('sgMissed', ms.slice(0, 40));
+}
+$('lesHintB').onclick = () => { const z = LZ, ws = z.cur.answers[0].split(/\s+/); z.hint = Math.min(ws.length - 1, (z.hint || 0) + 1); $('lesHint').textContent = ws.slice(0, z.hint).join(' ') + ' …'; if (z.cur.tip) $('lesTip').textContent = '💡 ' + z.cur.tip; };
+$('lesShow').onclick = () => { const z = LZ; stopRec(); $('lesA').textContent = z.cur.answers[0]; $('lesTip').textContent = [z.cur.tip && '💡 ' + z.cur.tip, z.cur.answers.length > 1 && 'Also right: ' + z.cur.answers.slice(1).join(' · ')].filter(Boolean).join('  —  ');
+  $('lesAsk').style.display = 'none'; $('lesSelf').style.display = ''; $('lesMsg').className = 'lmsg'; $('lesMsg').textContent = 'Did you say it right?'; lesSay(z.cur.answers[0]); };
+$('lesGot').onclick = () => { LZ.tries = LZ.tries || (SR ? 1 : 0); recordProgress(LZ.cur.answers[0], 85); finish(true); };
+$('lesNot').onclick = () => { finish(false); next(); };
+$('lesHear').onclick = $('lesHear1').onclick = () => lesSay($('lesA').textContent || LZ.cur.answers[0]);
+$('lesSlow').onclick = () => lesSay($('lesA').textContent || LZ.cur.answers[0], true);
+$('lesAgain').onclick = () => { stopVoice(); $('lesMsg').textContent = ''; $('lesHeard').textContent = ''; $('lesAfter').style.display = 'none'; $('lesAsk').style.display = ''; $('lesA').textContent = ''; $('lesMic').onclick(); };
+function next() {
+  const z = LZ; if ($('lesMsg').className === 'lmsg no' && !z.seen.has(z.cur.en + '#m')) { z.seen.add(z.cur.en + '#m'); miss(); }
+  z.seen.add(z.cur.en); z.i++; stopVoice();
+  if (z.i < z.queue.length) return showItem();
+  const pct = Math.round((z.first / z.total) * 100), stars = pct >= 90 ? 3 : pct >= 70 ? 2 : 1;
+  if (z.l.id !== 'review') { const st = lesStore(), o = st[z.l.id] || { best: 0, stars: 0 }; st[z.l.id] = { best: Math.max(o.best, pct), stars: Math.max(o.stars, stars), last: today() }; LS.set('sgLessons', st); }
+  const nx = LESSONS[LESSONS.findIndex((l) => l.id === z.l.id) + 1];
+  $('lesDone').innerHTML = `<div class="stars">${'★'.repeat(stars)}<span style="color:#d6dae0">${'★'.repeat(3 - stars)}</span></div><p><b>${z.l.id === 'review' ? 'Review done!' : '¡Lección terminada!'}</b><br>${z.first} of ${z.total} right on the first try.</p><div class="lbtns">${nx && z.l.id !== 'review' ? `<button type="button" class="lbig" id="lesNx">Next: ${esc(nx.name)} →</button>` : ''}<button type="button" id="lesRe">↻ Do it again</button><button type="button" id="lesAll">All lessons</button></div>`;
+  $('lesBar').style.width = '100%'; lesView('done');
+  if (nx && $('lesNx')) $('lesNx').onclick = () => startLesson(nx);
+  $('lesRe').onclick = () => startLesson(z.l); $('lesAll').onclick = openLessons;
+  lesSay(stars === 3 ? '¡Excelente trabajo!' : '¡Muy bien! Sigue practicando.');
+}
+$('lesNext').onclick = next;
+$('lesClose').onclick = () => { if (LZ && $('lesDrill').style.display !== 'none') return openLessons(); stopRec(); stopVoice(); LZ = null; $('pLes').classList.remove('open'); };
+{ const b = document.createElement('button'); b.className = 'chip'; b.textContent = '📘 Lessons'; b.onclick = openLessons; $('chips').append(b); }
+
 function addChip(name) {
   const b = document.createElement('button'); b.className = 'chip' + (name === scene ? ' on' : ''); b.textContent = name;
   b.onclick = async () => { scene = name; history = []; last = null; log = []; lastTarget = ''; setPron(''); SID = rid(); document.querySelectorAll('.chip').forEach((c) => c.classList.toggle('on', c === b)); stopVoice(); convo = false; startConvo(); };

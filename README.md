@@ -1,7 +1,16 @@
 # Spanish God (phone app)
 
-Talk with a native Mexican Spanish tutor. Speak Spanish, English or both. Installs on iPhone and Android from the web,
-and runs entirely on the phone with a free Google Gemini key. No PC needed.
+Talk with a native Mexican Spanish tutor. Speak Spanish, English or both. Installs on iPhone and Android from the web.
+No PC needed.
+
+## Two levels
+- **📘 Lessons (free, no access needed):** 11 speaking lessons (110 phrases) in the Language Transfer style. The phone's own
+  speech recognition checks what you say, the phone's Spanish voice answers, stars per lesson, misses come back in
+  "Review my misses", and practice counts toward My progress. Works for anyone who opens the link.
+- **Live tutor (needs access):** the full talking Gemini tutor. Unlocked by an access link (`…/#k=KEY`) or a pasted key.
+  Owner: Settings ⚙ → "Share live tutor with family" makes the link. The key is only in that link (the part after #, which
+  never reaches any server) and in each phone's storage, never in this repo. Everyone with the link shares the owner's
+  free Gemini allowance. Later a paid plan can unlock the tutor through a server instead of a shared key.
 
 - **Tutor, hearing and voices:** Google Gemini, called straight from the phone with your key (Settings ⚙ → Gemini key).
   Sofía = Gemini voice "Sulafat", Mateo = "Puck". One native-Mexican voice reads the whole line, English with a Mexican accent.
