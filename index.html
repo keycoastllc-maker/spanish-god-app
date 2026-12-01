@@ -310,7 +310,7 @@ const unb64 = (s) => { const b = atob(s), u = new Uint8Array(b.length); for (let
 // reaches any server and is never in the code on GitHub. Later, a paid "Pro" plan can unlock the tutor through a server instead.
 const keyFrom = (s) => { s = String(s || '').trim(); const m = s.match(/[#&?]k=([\w-]{20,200})/); return m ? m[1] : s; };
 const accessLink = () => location.origin + location.pathname + '#k=' + KEY;
-function useKey(k) { KEY = k; if (k) LS.set('sgKey', k); else LS.del('sgKey'); MODELS = null; dead.clear(); for (const m in pausedTill) delete pausedTill[m]; LS.del('sgModels'); }
+function useKey(k) { LS.del('sgOutTill'); KEY = k; if (k) LS.set('sgKey', k); else LS.del('sgKey'); MODELS = null; dead.clear(); for (const m in pausedTill) delete pausedTill[m]; LS.del('sgModels'); }
 function keyFromLink() {
   const k = keyFrom(location.hash); if (!/k=/.test(location.hash) || !/^[\w-]{20,200}$/.test(k)) return;
   useKey(k); try { window.history.replaceState(null, '', location.pathname + location.search); } catch {}
@@ -517,7 +517,7 @@ async function endCapture() {
     if (!r.text) { setState('listening', 'Didn\'t catch that. Say it again?'); return; }
     setCap(r.text, r.en && r.en !== r.text ? r.en : '');
     heard(r.text);
-  } catch (e) { if (e.code === 'limit') { note('The free Gemini allowance for hearing is used up for now. It resets at midnight Pacific (3 AM Eastern).'); } else note(e.message); listen(); }
+  } catch (e) { if (e.code === 'limit') return tutorOut(); note(e.message); listen(); }
 }
 function toWav(parts, rate) {
   let n = 0; for (const p of parts) n += p.length;
@@ -890,14 +890,19 @@ async function talk(text, nudge = false) {
   } catch (e) {
     if (e.name === 'AbortError') { if (spokenText) history.push({ role: 'assistant', content: spokenText }); return; }
     if (spokenText) history.push({ role: 'assistant', content: spokenText });
+    if (e.code === 'limit') { if (c === ctrl) { ctrl = null; streamDone = true; } return tutorOut(); }
     if (e.code === 'limit' || e.code === 'offline') { note(e.code === 'limit' ? 'The free Gemini tutor allowance is used up for now (resets midnight Pacific, 3 AM Eastern). Until then: "say after me" practice.' : 'No internet right now, so this is "say after me" practice.'); if (c === ctrl) { ctrl = null; streamDone = true; } return offline(); }
     note(e.message);
   }
   if (c !== ctrl) return; ctrl = null; streamDone = true; afterSpeak();
 }
 function offline() { const [es, en] = OFF[offIdx++ % OFF.length]; last = { reply: es }; show('Say after me: ' + es, en); log.push({ role: 'tutor', text: es, extra: en }); sayLocal(es); }
+// Free daily allowance used up: say so clearly and move to the free Lessons until it resets (3 AM Eastern)
+const outMsg = () => { const h = Math.max(1, Math.round(msToReset() / 36e5)); return `Today's free live-tutor time is used up. It comes back in about ${h} hour${h === 1 ? '' : 's'} (3 AM Eastern). Lessons still work, so keep going here!`; };
+function tutorOut() { LS.set('sgOutTill', Date.now() + msToReset()); openLessons(); }
+const tutorIsOut = () => LS.get('sgOutTill', 0) > Date.now();
 async function startConvo() {
-  note(''); if (!KEY) { openLessons(); return; }
+  note(''); if (!KEY || tutorIsOut()) { openLessons(); return; }
   if (!(await initAudio())) return;
   convo = true;
   if (last) return listen();
@@ -1193,6 +1198,7 @@ function openLessons() {
   const intro = document.createElement('p'); intro.className = 'lintro';
   intro.textContent = (KEY ? 'Short speaking drills to build your Spanish piece by piece. The live tutor is on: close this and tap the screen to talk.' : 'Free speaking drills to build your Spanish piece by piece. Say each line out loud; the phone listens and checks it.') + (SR ? '' : ' (This browser can\'t listen, so you\'ll check yourself.)');
   box.append(intro);
+  if (KEY && tutorIsOut()) { const o = document.createElement('p'); o.className = 'ltip'; o.style.textAlign = 'left'; o.textContent = '⏳ ' + outMsg(); box.insertBefore(o, intro); }
   const nextId = (LESSONS.find((l) => !st[l.id]) || {}).id;
   const card = (icon, name, sub, stars, onclick, isNext) => {
     const b = document.createElement('button'); b.type = 'button'; b.className = 'lcard' + (isNext ? ' next' : '');
